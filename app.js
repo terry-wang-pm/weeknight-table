@@ -597,19 +597,72 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2300);
 }
 
+const QUICK_SG_STAPLES = [
+  { name: "Chicken breast", aisle: "Meat & Seafood" },
+  { name: "Eggs", aisle: "Dairy & Refrigerated" },
+  { name: "Garlic", aisle: "Produce" },
+  { name: "Light soy sauce", aisle: "Pantry" },
+  { name: "Jasmine rice", aisle: "Dry Goods" },
+  { name: "Broccoli", aisle: "Produce" },
+  { name: "Sesame oil", aisle: "Pantry" },
+  { name: "Chye sim", aisle: "Produce" },
+  { name: "Firm tofu", aisle: "Dairy & Refrigerated" },
+  { name: "Salmon fillets", aisle: "Meat & Seafood" },
+  { name: "Ginger", aisle: "Produce" },
+  { name: "Oyster sauce", aisle: "Pantry" },
+  { name: "Prawns", aisle: "Meat & Seafood" },
+  { name: "Chicken thighs", aisle: "Meat & Seafood" },
+  { name: "Baby bok choy", aisle: "Produce" },
+  { name: "Cooking oil", aisle: "Pantry" }
+];
+
+let pantrySuggestionCatalog = [];
+
 function populatePantrySuggestions() {
-  const datalist = document.getElementById("pantry-suggestions");
-  if (!datalist) return;
   const seen = new Map();
+  QUICK_SG_STAPLES.forEach((item) => {
+    seen.set(normalizeForMatch(item.name), item);
+  });
   STARTER_MEALS.forEach((m) => {
     m.ingredients.forEach((ing) => {
-      const key = ing.name.toLowerCase();
-      if (!seen.has(key)) seen.set(key, ing.name);
+      const key = normalizeForMatch(ing.name);
+      if (key && !seen.has(key)) {
+        const aisle = PANTRY_AISLES.includes(ing.aisle) ? ing.aisle : "Pantry";
+        seen.set(key, { name: ing.name, aisle });
+      }
     });
   });
-  datalist.innerHTML = Array.from(seen.values())
-    .sort()
-    .map((name) => `<option value="${escapeHtml(name)}"></option>`)
+  pantrySuggestionCatalog = Array.from(seen.values());
+  renderPantryQuickChips("");
+}
+
+function renderPantryQuickChips(query = "") {
+  const container = document.getElementById("pantry-quick-chips");
+  if (!container) return;
+
+  const q = normalizeFoodTerm(query);
+  const alreadyStocked = new Set(
+    state.pantryItems.filter((p) => p.stocked).map((p) => normalizeForMatch(p.name))
+  );
+
+  let matches = pantrySuggestionCatalog.filter((item) => !alreadyStocked.has(normalizeForMatch(item.name)));
+  if (q) {
+    matches = matches.filter((item) => normalizeFoodTerm(item.name).includes(q));
+  }
+
+  const shown = matches.slice(0, 8);
+  if (shown.length === 0) {
+    container.innerHTML = "";
+    container.classList.add("hidden");
+    return;
+  }
+
+  container.classList.remove("hidden");
+  container.innerHTML = shown
+    .map(
+      (item) =>
+        `<button type="button" class="quick-chip" data-action="quick-add-pantry" data-name="${escapeHtml(item.name)}" data-aisle="${escapeHtml(item.aisle)}">+ ${escapeHtml(item.name)}</button>`
+    )
     .join("");
 }
 
@@ -1309,6 +1362,9 @@ function renderPantryView() {
   const statusPill = document.getElementById("pantry-save-status");
   const saveBtn = document.getElementById("btn-save-pantry");
   const revertBtn = document.getElementById("btn-revert-pantry");
+  const pantryInput = document.getElementById("pantry-item-input");
+
+  renderPantryQuickChips(pantryInput ? pantryInput.value : "");
 
   const dirty = isPantryDirty();
   const total = state.pantryItems.length;
@@ -1925,19 +1981,17 @@ document.body.addEventListener("change", (e) => {
   }
 });
 
-document.getElementById("pantry-add-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const input = document.getElementById("pantry-item-input");
-  const select = document.getElementById("pantry-aisle-select");
-  const name = input.value.trim();
+function addPantryItem(rawName, aisle) {
+  const name = String(rawName || "").trim();
   if (!name) return;
 
+  const input = document.getElementById("pantry-item-input");
   const norm = normalizeForMatch(name);
   const existing = state.pantryItems.find((p) => normalizeForMatch(p.name) === norm);
   if (existing) {
     existing.stocked = true;
     hapticSelection();
-    input.value = "";
+    if (input) input.value = "";
     persistPantryNow({ toastMsg: `"${existing.name}" marked stocked & saved` });
     return;
   }
@@ -1946,13 +2000,30 @@ document.getElementById("pantry-add-form").addEventListener("submit", (e) => {
   state.pantryItems.unshift({
     id: `pantry-${slug}-${Date.now().toString(36)}`,
     name,
-    aisle: select.value || "Pantry",
+    aisle: aisle || "Pantry",
     stocked: true,
     qty: ""
   });
-  input.value = "";
+  if (input) input.value = "";
   hapticNotify("success");
   persistPantryNow({ toastMsg: `Added & saved "${name}"` });
+}
+
+document.getElementById("pantry-item-input").addEventListener("input", (e) => {
+  renderPantryQuickChips(e.target.value);
+});
+
+document.getElementById("pantry-quick-chips").addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-action='quick-add-pantry']");
+  if (!chip) return;
+  addPantryItem(chip.dataset.name, chip.dataset.aisle);
+});
+
+document.getElementById("pantry-add-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("pantry-item-input");
+  const select = document.getElementById("pantry-aisle-select");
+  addPantryItem(input.value, select.value || "Pantry");
 });
 
 document.getElementById("custom-item-form").addEventListener("submit", (e) => {

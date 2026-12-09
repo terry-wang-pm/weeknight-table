@@ -41,7 +41,8 @@ export function applyTelegramTheme() {
   const p = tg.themeParams;
   const root = document.documentElement;
   root.classList.add("is-telegram");
-  if (tg.colorScheme === "dark") {
+  const isDark = tg.colorScheme === "dark";
+  if (isDark) {
     root.classList.add("tg-dark");
     root.classList.remove("tg-light");
   } else {
@@ -49,22 +50,34 @@ export function applyTelegramTheme() {
     root.classList.remove("tg-dark");
   }
 
+  // On iOS Telegram, secondary_bg_color and bg_color can occasionally be identical; preserve crisp card separation
   const bg = p.secondary_bg_color || p.bg_color;
-  const surface = p.section_bg_color || p.bg_color;
+  const surface = p.section_bg_color || (p.bg_color && p.bg_color !== bg ? p.bg_color : null);
   if (bg) root.style.setProperty("--bg", bg);
-  if (surface) root.style.setProperty("--surface", surface);
-  if (p.bg_color && p.secondary_bg_color) {
-    root.style.setProperty("--surface-subtle", p.secondary_bg_color);
+  if (surface) {
+    root.style.setProperty("--surface", surface);
+  } else if (bg) {
+    root.style.setProperty("--surface", isDark ? "rgba(255, 255, 255, 0.05)" : "#ffffff");
   }
+  root.style.setProperty(
+    "--surface-subtle",
+    isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 20, 0.055)"
+  );
   if (p.text_color) root.style.setProperty("--ink", p.text_color);
   if (p.hint_color) root.style.setProperty("--ink-muted", p.hint_color);
-  if (p.section_separator_color) {
-    root.style.setProperty("--border", p.section_separator_color);
-  }
+  // Use soft translucent borders instead of raw iOS section_separator_color which can look harsh
+  root.style.setProperty(
+    "--border",
+    isDark ? "rgba(255, 255, 255, 0.12)" : "rgba(15, 23, 20, 0.11)"
+  );
+  root.style.setProperty(
+    "--border-strong",
+    isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(15, 23, 20, 0.2)"
+  );
   if (p.button_color) {
     root.style.setProperty("--primary", p.button_color);
     root.style.setProperty("--primary-hover", p.button_color);
-    const soft = hexToRgba(p.button_color, 0.14);
+    const soft = hexToRgba(p.button_color, isDark ? 0.2 : 0.13);
     if (soft) root.style.setProperty("--primary-soft", soft);
   }
   if (p.button_text_color) {
@@ -76,7 +89,7 @@ export function applyTelegramTheme() {
 
   try {
     if (bg) tg.setBackgroundColor(bg);
-    if (surface) tg.setHeaderColor(surface);
+    if (surface || bg) tg.setHeaderColor(surface || bg);
   } catch (e) {}
 }
 

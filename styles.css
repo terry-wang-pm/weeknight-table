@@ -68,31 +68,49 @@ html, body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
-button, input {
+button, input, select, textarea {
   font: inherit;
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
   cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+input[type="text"],
+input[type="url"],
+select {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .app-shell {
   max-width: 1020px;
   margin: 0 auto;
-  padding: calc(1.5rem + var(--tg-content-safe-area-inset-top, 0px)) 1.25rem calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  padding:
+    calc(1.35rem + var(--tg-content-safe-area-inset-top, var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))))
+    calc(1.25rem + env(safe-area-inset-right, 0px))
+    calc(3.5rem + env(safe-area-inset-bottom, 0px))
+    calc(1.25rem + env(safe-area-inset-left, 0px));
 }
 
 .is-telegram .app-shell {
-  padding-bottom: calc(5rem + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  padding-bottom: calc(5.25rem + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .is-telegram .btn,
 .is-telegram .pill,
 .is-telegram .nav-tab {
-  min-height: 40px;
+  min-height: 38px;
 }
 
 .tg-dark {
@@ -1014,14 +1032,18 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.6rem;
 }
 
 .select-input {
-  padding: 0.58rem 0.75rem;
+  padding: 0.58rem 2rem 0.58rem 0.75rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c7a74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 12px 12px;
   color: var(--ink);
   font: inherit;
   font-size: 0.86rem;
@@ -1033,13 +1055,51 @@ button {
   border-color: var(--primary);
 }
 
+/* Inline Quick-Add Chips (replaces native datalist popup that blocks Android keyboards) */
+.quick-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0.1rem 0 0.75rem;
+}
+
+.quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.3rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.quick-chip:hover,
+.quick-chip:active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .pantry-summary {
   font-size: 0.8rem;
   color: var(--ink-muted);
   margin-bottom: 0.75rem;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.35rem;
 }
 
 .pantry-grid {
@@ -1127,8 +1187,8 @@ button {
   border: none;
   background: transparent;
   color: var(--ink-muted);
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 7px;
   display: inline-flex;
   align-items: center;
@@ -1201,10 +1261,38 @@ button {
   display: none;
 }
 
+/* Hide scrollbars cleanly on horizontal tab & filter strips */
+.nav-tabs {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.meal-title,
+.meal-summary,
+.trio-title {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.ing-row > span,
+.ing-home-row > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 /* Toast */
 .toast {
   position: fixed;
-  bottom: 1.25rem;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   right: 1.25rem;
   z-index: 100;
   padding: 0.68rem 1rem;
@@ -1242,26 +1330,237 @@ button {
   }
 }
 
-@media (max-width: 600px) {
+/* iPhone & Narrow Mobile Polish */
+@media (max-width: 640px) {
   .app-shell {
-    padding: 1rem 0.85rem 3rem;
+    padding:
+      calc(0.85rem + var(--tg-content-safe-area-inset-top, var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))))
+      calc(0.85rem + env(safe-area-inset-right, 0px))
+      calc(3.5rem + env(safe-area-inset-bottom, 0px))
+      calc(0.85rem + env(safe-area-inset-left, 0px));
   }
+
+  .is-telegram .app-shell {
+    padding-bottom: calc(5.5rem + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  /* Prevent iOS Safari / WKWebView forced page zoom on input focus (>=16px required!) */
+  .text-input,
+  .select-input,
+  .pantry-edit-form .text-input,
+  .pantry-edit-form .select-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .site-header {
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .brand {
+    width: 100%;
+    gap: 0.65rem;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .brand-title {
+    font-size: 1.32rem;
+  }
+
+  .brand-tagline {
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .nav-tabs {
+    width: 100%;
+    padding: 0.22rem;
+    gap: 0.2rem;
+  }
+
+  .nav-tab {
+    padding: 0.45rem 0.68rem;
+    font-size: 0.8rem;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
   .mobile-only {
     display: inline-flex;
   }
+
   .desktop-only {
     display: none;
   }
+
+  .filter-bar {
+    padding: 0.8rem 0.85rem;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .filter-row {
+    gap: 0.55rem;
+  }
+
+  .filter-row > .filter-group:first-child {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .filter-row > .filter-group:first-child::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-row > .filter-group:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .secondary-filters.is-collapsed-mobile {
     display: none;
   }
+
+  .secondary-filters {
+    gap: 0.6rem;
+  }
+
+  .action-strip {
+    margin-bottom: 0.85rem;
+  }
+
+  .action-strip .btn-group {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  #btn-prev {
+    flex: 0 0 auto;
+    padding: 0.6rem 0.85rem;
+  }
+
+  #btn-refresh {
+    flex: 1 1 auto;
+    padding: 0.6rem 1rem;
+  }
+
+  .meal-hero, .meal-col, .view-section {
+    padding: 1rem;
+  }
+
+  .meal-hero-media {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .meal-hero-top {
+    gap: 0.85rem;
+  }
+
+  .meal-hero-top > .btn-group {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .meal-hero-top > .btn-group .btn:first-child {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
+  .meal-hero-top > .btn-group .btn-icon {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .meal-title {
+    font-size: 1.32rem;
+    line-height: 1.22;
+  }
+
+  .meal-summary {
+    font-size: 0.88rem;
+  }
+
+  .macro-list {
+    gap: 0.65rem;
+  }
+
+  .section-header {
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .section-header .btn-group {
+    width: 100%;
+  }
+
+  .section-header .btn-group .btn {
+    flex: 1 1 auto;
+    padding: 0.52rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .pantry-add-form .text-input {
+    flex: 1 1 100%;
+  }
+
+  .pantry-add-form .select-input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .pantry-add-form #pantry-add-submit {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0.55rem 1.05rem;
+  }
+
   .pantry-grid {
     grid-template-columns: 1fr;
   }
-  .meal-hero, .meal-col, .view-section {
-    padding: 1.1rem;
+
+  .pantry-card {
+    padding: 0.68rem 0.7rem;
   }
-  .meal-title {
-    font-size: 1.35rem;
+
+  .pantry-drag-handle {
+    display: none;
+  }
+
+  .pantry-action-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .custom-form {
+    flex-wrap: nowrap;
+  }
+
+  .custom-form .btn {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+
+  .toast {
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+
+  .is-telegram .toast {
+    bottom: calc(4.25rem + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   }
 }

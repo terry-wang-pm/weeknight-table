@@ -190,8 +190,7 @@
       </div>
 
       <form id="pantry-add-form" class="pantry-add-form">
-        <input id="pantry-item-input" class="text-input" type="text" list="pantry-suggestions" placeholder="Add an item you have at home (e.g., light soy sauce, garlic, eggs, chye sim, sesame oil, jasmine rice)..." autocomplete="off" />
-        <datalist id="pantry-suggestions"></datalist>
+        <input id="pantry-item-input" class="text-input" type="text" placeholder="Add an item (e.g., chicken breast, eggs, garlic, soy sauce)..." autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" />
         <select id="pantry-aisle-select" class="select-input" aria-label="Category">
           <option value="Pantry">Pantry</option>
           <option value="Produce">Produce</option>
@@ -201,6 +200,8 @@
         </select>
         <button id="pantry-add-submit" type="submit" class="btn btn-primary">+ Add</button>
       </form>
+
+      <div id="pantry-quick-chips" class="quick-chips" aria-label="Quick add ingredients"></div>
 
       <div id="pantry-summary" class="pantry-summary"></div>
       <div id="pantry-grid" class="pantry-grid"></div>
