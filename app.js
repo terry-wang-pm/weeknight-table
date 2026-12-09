@@ -914,10 +914,14 @@ function renderNavAndBadges() {
 
 function renderFilters() {
   document.querySelectorAll("[data-time]").forEach((btn) => {
-    btn.classList.toggle("is-active", Number(btn.dataset.time) === state.maxTime);
+    const active = Number(btn.dataset.time) === state.maxTime;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
   });
   document.querySelectorAll("[data-tag]").forEach((btn) => {
-    btn.classList.toggle("is-soft-active", btn.dataset.tag === state.tag);
+    const active = btn.dataset.tag === state.tag;
+    btn.classList.toggle("is-selected", active);
+    btn.setAttribute("aria-pressed", String(active));
   });
 
   const pantryOnlyBtn = document.getElementById("btn-pantry-only");
@@ -1608,7 +1612,9 @@ document.querySelectorAll("[data-time]").forEach((btn) => {
 document.querySelectorAll("[data-tag]").forEach((btn) => {
   btn.addEventListener("click", () => {
     hapticSelection();
-    state.tag = btn.dataset.tag;
+    // Tapping an already-active style cleanly toggles back to "all"
+    state.tag = state.tag === btn.dataset.tag && btn.dataset.tag !== "all" ? "all" : btn.dataset.tag;
+    btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     saveState();
     refreshForFilterChange();
   });
@@ -1620,11 +1626,6 @@ document.getElementById("btn-pantry-only").addEventListener("click", () => {
   saveState();
   refreshForFilterChange();
   showToast(state.pantryOnly ? "Pantry-Only mode ON" : "Showing all meal suggestions");
-});
-
-document.getElementById("mobile-filter-toggle").addEventListener("click", () => {
-  hapticSelection();
-  document.getElementById("secondary-filters").classList.toggle("is-collapsed-mobile");
 });
 
 document.getElementById("btn-api-settings").addEventListener("click", () => {
