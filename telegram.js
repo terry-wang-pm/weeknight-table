@@ -1,7 +1,8 @@
 // Telegram Mini App SDK Bridge for Weeknight Table
 // Gracefully degrades to a no-op when running in a standard browser / PWA.
 
-const CLOUD_KEY = "wt_sync_v1";
+const CLOUD_STATE_KEY = "wt_sync_v2";
+const CLOUD_PANTRY_KEY = "wt_pantry_v1";
 
 function getRawWebApp() {
   return typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp
@@ -79,7 +80,7 @@ export function applyTelegramTheme() {
   } catch (e) {}
 }
 
-export function initTelegramMiniApp({ onBack }) {
+export function initTelegramMiniApp({ onBack, onDeactivate }) {
   const tg = getRawWebApp();
   if (!isTelegramMiniApp()) return false;
 
@@ -92,6 +93,9 @@ export function initTelegramMiniApp({ onBack }) {
 
   try {
     tg.onEvent("themeChanged", applyTelegramTheme);
+    if (typeof onDeactivate === "function") {
+      tg.onEvent("deactivated", onDeactivate);
+    }
   } catch (e) {}
 
   if (tg.BackButton && typeof onBack === "function") {
@@ -177,24 +181,25 @@ export function shareGroceryListToTelegram(text) {
   return false;
 }
 
-function hasCloudStorage() {
+export function hasCloudStorage() {
   const tg = getRawWebApp();
   return Boolean(
     isTelegramMiniApp() &&
       tg.CloudStorage &&
+      typeof tg.CloudStorage.setItem === "function" &&
+      typeof tg.CloudStorage.getItem === "function" &&
       (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("6.9"))
   );
 }
 
-export function loadCloudState() {
+function cloudGetJson(key) {
   return new Promise((resolve) => {
     if (!hasCloudStorage()) {
       resolve(null);
       return;
     }
     try {
-      const tg = getRawWebApp();
-      tg.CloudStorage.getItem(CLOUD_KEY, (err, value) => {
+      getRawWebApp().CloudStorage.getItem(key, (err, value) => {
         if (err || !value) {
           resolve(null);
           return;
@@ -211,16 +216,40 @@ export function loadCloudState() {
   });
 }
 
-let cloudSaveTimer = null;
+function cloudSetJson(key, obj) {
+  return new Promise((resolve) => {
+    if (!hasCloudStorage()) {
+      resolve(false);
+      return;
+    }
+    try {
+      const serialized = JSON.stringify(obj);
+      if (serialized.length > 4090) {
+        resolve(false);
+        return;
+      }
+      getRawWebApp().CloudStorage.setItem(key, serialized, (err, stored) => {
+        resolve(!err && stored !== false);
+      });
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+// Dedicated, zero-debounce CloudStorage persistence for My Home Pantry
+export function loadCloudPantry() {
+  return cloudGetJson(CLOUD_PANTRY_KEY);
+}
+
+export function saveCloudPantry(pantryPayload) {
+  return cloudSetJson(CLOUD_PANTRY_KEY, pantryPayload);
+}
+
+export function loadCloudState() {
+  return cloudGetJson(CLOUD_STATE_KEY);
+}
 
 export function saveCloudState(compactState) {
-  if (!hasCloudStorage()) return;
-  clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(() => {
-    try {
-      const serialized = JSON.stringify(compactState);
-      if (serialized.length > 4000) return;
-      getRawWebApp().CloudStorage.setItem(CLOUD_KEY, serialized);
-    } catch (e) {}
-  }, 250);
+  return cloudSetJson(CLOUD_STATE_KEY, compactState);
 }

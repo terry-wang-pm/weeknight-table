@@ -9,6 +9,9 @@ import {
   hapticSelection,
   hapticNotify,
   shareGroceryListToTelegram,
+  hasCloudStorage,
+  loadCloudPantry,
+  saveCloudPantry,
   loadCloudState,
   saveCloudState
 } from "./telegram.js";
@@ -94,11 +97,26 @@ function pantryItemMatchesIngredient(pantryItem, ing) {
 }
 
 function loadState() {
+  let dedicatedPantry = null;
+  try {
+    const pRaw = localStorage.getItem("weeknight_table_pantry_v1");
+    if (pRaw) dedicatedPantry = JSON.parse(pRaw);
+  } catch (e) {}
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      const savedPantry = Array.isArray(parsed.savedPantryItems) ? clonePantry(parsed.savedPantryItems) : [];
+      const fromMain = Array.isArray(parsed.savedPantryItems) ? clonePantry(parsed.savedPantryItems) : [];
+      const mainTs = Number(parsed.pantryUpdatedAt || 0);
+      const dedTs = Number(dedicatedPantry?.updatedAt || 0);
+      const useDedicated = dedicatedPantry && Array.isArray(dedicatedPantry.items) && dedTs >= mainTs;
+      const savedPantry = useDedicated ? clonePantry(dedicatedPantry.items) : fromMain;
+      const pantryUpdatedAt = useDedicated ? dedTs : mainTs;
+      const pantrySavedOnce = Boolean(
+        (useDedicated ? dedicatedPantry.savedOnce : parsed.pantrySavedOnce) || savedPantry.length > 0
+      );
+
       return {
         tab: "discover",
         maxTime: parsed.maxTime || 45,
@@ -108,7 +126,8 @@ function loadState() {
         viewMode: parsed.viewMode || "spotlight",
         savedPantryItems: savedPantry,
         pantryItems: clonePantry(savedPantry),
-        pantrySavedOnce: Boolean(parsed.pantrySavedOnce),
+        pantrySavedOnce,
+        pantryUpdatedAt,
         plannedMealIds: Array.isArray(parsed.plannedMealIds) ? parsed.plannedMealIds : [],
         savedMealIds: Array.isArray(parsed.savedMealIds) ? parsed.savedMealIds : [],
         checkedGroceries: parsed.checkedGroceries || {},
@@ -121,6 +140,8 @@ function loadState() {
       };
     }
   } catch (e) {}
+
+  const fallbackPantry = Array.isArray(dedicatedPantry?.items) ? clonePantry(dedicatedPantry.items) : [];
   return {
     tab: "discover",
     maxTime: 45,
@@ -128,9 +149,10 @@ function loadState() {
     pantryOnly: false,
     servings: 2,
     viewMode: "spotlight",
-    savedPantryItems: [],
-    pantryItems: [],
-    pantrySavedOnce: false,
+    savedPantryItems: fallbackPantry,
+    pantryItems: clonePantry(fallbackPantry),
+    pantrySavedOnce: Boolean(dedicatedPantry?.savedOnce || fallbackPantry.length > 0),
+    pantryUpdatedAt: Number(dedicatedPantry?.updatedAt || 0),
     plannedMealIds: [],
     savedMealIds: [],
     checkedGroceries: {},
@@ -149,6 +171,7 @@ let deck = [];
 let deckIndex = 0;
 let editingPantryId = null;
 let draggedPantryId = null;
+let pantrySyncState = "idle"; // "idle" | "saving" | "cloud" | "local"
 let aiAvailable = null; // null = untried, true = live unlimited AI active, false = offline/unconfigured
 let isLoadingAI = false;
 let recentAITitles = [];
@@ -161,6 +184,43 @@ function isPantryDirty() {
   return serializePantryForCompare(state.pantryItems) !== serializePantryForCompare(state.savedPantryItems);
 }
 
+const PANTRY_STORAGE_KEY = "weeknight_table_pantry_v1";
+
+function hydratePantryRows(rows) {
+  return (rows || [])
+    .filter((row) => Array.isArray(row) && row.length >= 4 && typeof row[1] === "string")
+    .map((row) => ({
+      id: String(row[0]),
+      name: String(row[1]),
+      aisle: String(row[2] || "Pantry"),
+      stocked: Boolean(row[3]),
+      qty: row[4] ? String(row[4]) : ""
+    }));
+}
+
+function buildCloudPantryPayload() {
+  return {
+    u: state.pantryUpdatedAt || Date.now(),
+    ps: state.pantrySavedOnce ? 1 : 0,
+    pi: state.savedPantryItems
+      .slice(0, 60)
+      .map((p) => (p.qty ? [p.id, p.name, p.aisle, p.stocked ? 1 : 0, p.qty] : [p.id, p.name, p.aisle, p.stocked ? 1 : 0]))
+  };
+}
+
+function writePantryLocal() {
+  try {
+    localStorage.setItem(
+      PANTRY_STORAGE_KEY,
+      JSON.stringify({
+        updatedAt: state.pantryUpdatedAt,
+        savedOnce: state.pantrySavedOnce,
+        items: state.savedPantryItems
+      })
+    );
+  } catch (e) {}
+}
+
 function buildCompactCloudPayload() {
   return {
     t: state.maxTime,
@@ -168,10 +228,6 @@ function buildCompactCloudPayload() {
     po: state.pantryOnly ? 1 : 0,
     s: state.servings,
     v: state.viewMode,
-    ps: state.pantrySavedOnce ? 1 : 0,
-    pi: state.savedPantryItems
-      .slice(0, 60)
-      .map((p) => (p.qty ? [p.id, p.name, p.aisle, p.stocked ? 1 : 0, p.qty] : [p.id, p.name, p.aisle, p.stocked ? 1 : 0])),
     pl: state.plannedMealIds,
     sv: state.savedMealIds,
     ci: state.customItems.slice(0, 25),
@@ -179,29 +235,13 @@ function buildCompactCloudPayload() {
   };
 }
 
-function applyCloudPayload(payload) {
+function applyCloudStateOnly(payload) {
   if (!payload || typeof payload !== "object") return;
   if (typeof payload.t === "number") state.maxTime = payload.t;
   if (typeof payload.g === "string") state.tag = payload.g;
   if (payload.po !== undefined) state.pantryOnly = Boolean(payload.po);
   if (typeof payload.s === "number") state.servings = payload.s;
   if (payload.v === "spotlight" || payload.v === "trio") state.viewMode = payload.v;
-
-  if (Array.isArray(payload.pi)) {
-    const hydrated = payload.pi
-      .filter((row) => Array.isArray(row) && row.length >= 4 && typeof row[1] === "string")
-      .map((row) => ({
-        id: String(row[0]),
-        name: String(row[1]),
-        aisle: String(row[2] || "Pantry"),
-        stocked: Boolean(row[3]),
-        qty: row[4] ? String(row[4]) : ""
-      }));
-    state.savedPantryItems = clonePantry(hydrated);
-    state.pantryItems = clonePantry(hydrated);
-    state.pantrySavedOnce = Boolean(payload.ps || hydrated.length > 0);
-  }
-
   if (Array.isArray(payload.pl)) state.plannedMealIds = payload.pl;
   if (Array.isArray(payload.sv)) state.savedMealIds = payload.sv;
   if (Array.isArray(payload.ci)) state.customItems = payload.ci;
@@ -236,6 +276,7 @@ function saveState() {
         viewMode: state.viewMode,
         savedPantryItems: state.savedPantryItems,
         pantrySavedOnce: state.pantrySavedOnce,
+        pantryUpdatedAt: state.pantryUpdatedAt,
         plannedMealIds: state.plannedMealIds,
         savedMealIds: state.savedMealIds,
         checkedGroceries: state.checkedGroceries,
@@ -251,18 +292,39 @@ function saveState() {
   saveCloudState(buildCompactCloudPayload());
 }
 
-function saveMyPantry() {
+function persistPantryNow({ toastMsg, explicit = false } = {}) {
   state.savedPantryItems = clonePantry(state.pantryItems);
   state.pantrySavedOnce = true;
+  state.pantryUpdatedAt = Date.now();
+  writePantryLocal();
+  saveState();
+
+  if (hasCloudStorage()) {
+    pantrySyncState = "saving";
+    renderAll();
+    saveCloudPantry(buildCloudPantryPayload()).then((ok) => {
+      pantrySyncState = ok ? "cloud" : "local";
+      renderPantryView();
+      if (explicit) {
+        showToast(ok ? "Saved to Telegram Cloud ✓" : "Saved on device ✓");
+      }
+    });
+  } else {
+    pantrySyncState = "local";
+    renderAll();
+    if (explicit) {
+      showToast("Home pantry saved as your default ✓");
+    }
+  }
+
+  if (toastMsg) showToast(toastMsg);
+  if (state.pantryOnly) refreshForFilterChange();
+}
+
+function saveMyPantry() {
   editingPantryId = null;
   hapticNotify("success");
-  saveState();
-  if (state.pantryOnly) {
-    refreshForFilterChange();
-  } else {
-    renderAll();
-  }
-  showToast("Home pantry saved as your default!");
+  persistPantryNow({ explicit: true });
 }
 
 function revertMyPantry() {
@@ -1156,7 +1218,7 @@ function movePantryItem(id, delta) {
   const [moved] = state.pantryItems.splice(idx, 1);
   state.pantryItems.splice(targetIdx, 0, moved);
   hapticSelection();
-  renderAll();
+  persistPantryNow();
 }
 
 function reorderPantryItems(fromId, toId) {
@@ -1166,7 +1228,7 @@ function reorderPantryItems(fromId, toId) {
   const [moved] = state.pantryItems.splice(fromIdx, 1);
   state.pantryItems.splice(toIdx, 0, moved);
   hapticImpact("light");
-  renderAll();
+  persistPantryNow();
 }
 
 function renderPantryView() {
@@ -1182,20 +1244,26 @@ function renderPantryView() {
 
   if (statusPill) {
     statusPill.className = "save-status-pill";
-    if (dirty) {
+    if (pantrySyncState === "saving") {
+      statusPill.classList.add("is-dirty");
+      statusPill.textContent = "Saving...";
+    } else if (dirty) {
       statusPill.classList.add("is-dirty");
       statusPill.textContent = "Unsaved changes";
     } else if (state.pantrySavedOnce) {
       statusPill.classList.add("is-saved");
-      statusPill.textContent = "Saved ✓ · Default view";
+      statusPill.textContent =
+        pantrySyncState === "cloud"
+          ? "Saved to Telegram Cloud ✓"
+          : "Saved ✓ · Default view";
     } else {
       statusPill.textContent = "Empty — add your items";
     }
   }
 
   if (saveBtn) {
-    saveBtn.disabled = !dirty && state.pantrySavedOnce;
-    saveBtn.textContent = dirty ? "Save Pantry" : state.pantrySavedOnce ? "Saved ✓" : "Save Pantry";
+    saveBtn.disabled = pantrySyncState === "saving";
+    saveBtn.textContent = pantrySyncState === "saving" ? "Saving..." : "Save Pantry";
   }
 
   if (revertBtn) {
@@ -1649,8 +1717,7 @@ document.body.addEventListener("click", (e) => {
     state.pantryItems = state.pantryItems.filter((p) => p.id !== id);
     if (editingPantryId === id) editingPantryId = null;
     hapticSelection();
-    renderAll();
-    if (item) showToast(`Removed "${item.name}" — tap Save Pantry to keep`);
+    persistPantryNow({ toastMsg: item ? `Removed "${item.name}" & saved` : undefined });
   } else if (action === "move-pantry-up") {
     movePantryItem(btn.dataset.id, -1);
   } else if (action === "move-pantry-down") {
@@ -1692,9 +1759,8 @@ document.body.addEventListener("submit", (e) => {
   item.aisle = aisleVal || "Pantry";
   item.qty = qtyVal;
   editingPantryId = null;
-  hapticSelection();
-  renderAll();
-  showToast(`Updated "${item.name}" — tap Save Pantry to keep`);
+  hapticNotify("success");
+  persistPantryNow({ toastMsg: `Updated & saved "${item.name}"` });
 });
 
 // Drag-and-drop reordering for My Pantry cards
@@ -1766,7 +1832,7 @@ document.body.addEventListener("change", (e) => {
     const item = state.pantryItems.find((p) => p.id === el.dataset.id);
     if (item) {
       item.stocked = el.checked;
-      renderAll();
+      persistPantryNow();
     }
   }
 });
@@ -1783,9 +1849,8 @@ document.getElementById("pantry-add-form").addEventListener("submit", (e) => {
   if (existing) {
     existing.stocked = true;
     hapticSelection();
-    renderAll();
-    showToast(`"${existing.name}" is already in your list (marked stocked)`);
     input.value = "";
+    persistPantryNow({ toastMsg: `"${existing.name}" marked stocked & saved` });
     return;
   }
 
@@ -1798,9 +1863,8 @@ document.getElementById("pantry-add-form").addEventListener("submit", (e) => {
     qty: ""
   });
   input.value = "";
-  hapticSelection();
-  renderAll();
-  showToast(`Added "${name}" — tap Save Pantry when ready`);
+  hapticNotify("success");
+  persistPantryNow({ toastMsg: `Added & saved "${name}"` });
 });
 
 document.getElementById("custom-item-form").addEventListener("submit", (e) => {
@@ -1840,8 +1904,7 @@ document.getElementById("btn-clear-pantry").addEventListener("click", () => {
   editingPantryId = null;
   state.pantryItems = [];
   state.itemOverrides = {};
-  renderAll();
-  showToast("Cleared list — tap Save Pantry to make empty your default");
+  persistPantryNow({ toastMsg: "Cleared & saved empty pantry" });
 });
 
 document.addEventListener("keydown", (e) => {
@@ -1857,13 +1920,26 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+function flushBeforeExit() {
+  if (state.pantrySavedOnce || state.pantryItems.length > 0) {
+    writePantryLocal();
+    saveCloudPantry(buildCloudPantryPayload());
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushBeforeExit();
+});
+window.addEventListener("pagehide", flushBeforeExit);
+
 // Boot + Telegram Mini App Initialization
 const inTelegram = initTelegramMiniApp({
   onBack: () => {
     hapticSelection();
     state.tab = "discover";
     renderAll();
-  }
+  },
+  onDeactivate: flushBeforeExit
 });
 
 if (inTelegram) {
@@ -1881,11 +1957,51 @@ rebuildLocalDeck();
 renderAll();
 
 if (inTelegram) {
-  loadCloudState().then((cloudData) => {
-    if (!cloudData) return;
-    applyCloudPayload(cloudData);
-    rebuildLocalDeck();
-    renderAll();
+  Promise.all([loadCloudPantry(), loadCloudState()]).then(([cloudPantry, cloudState]) => {
+    let changed = false;
+
+    if (cloudState) {
+      applyCloudStateOnly(cloudState);
+      changed = true;
+    }
+
+    if (cloudPantry && Array.isArray(cloudPantry.pi)) {
+      const cloudTs = Number(cloudPantry.u || 0);
+      const localTs = Number(state.pantryUpdatedAt || 0);
+      const cloudItems = hydratePantryRows(cloudPantry.pi);
+
+      // Only adopt cloud pantry if it is newer than local, OR local is empty and cloud has items
+      if (cloudTs > localTs || (state.pantryItems.length === 0 && cloudItems.length > 0)) {
+        state.savedPantryItems = clonePantry(cloudItems);
+        state.pantryItems = clonePantry(cloudItems);
+        state.pantrySavedOnce = Boolean(cloudPantry.ps || cloudItems.length > 0);
+        state.pantryUpdatedAt = cloudTs || Date.now();
+        pantrySyncState = "cloud";
+        writePantryLocal();
+        changed = true;
+      } else if (localTs > cloudTs && state.pantrySavedOnce) {
+        // Local is newer than Telegram Cloud -> push local up right away
+        saveCloudPantry(buildCloudPantryPayload()).then((ok) => {
+          if (ok) {
+            pantrySyncState = "cloud";
+            renderPantryView();
+          }
+        });
+      }
+    } else if (state.pantrySavedOnce && state.pantryItems.length > 0) {
+      // Cloud key doesn't exist yet -> seed it from local immediately
+      saveCloudPantry(buildCloudPantryPayload()).then((ok) => {
+        if (ok) {
+          pantrySyncState = "cloud";
+          renderPantryView();
+        }
+      });
+    }
+
+    if (changed) {
+      rebuildLocalDeck();
+      renderAll();
+    }
   });
 }
 
