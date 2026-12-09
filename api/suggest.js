@@ -73,9 +73,9 @@ function buildPrompt({ maxTime, tag, servings, pantryItems, pantryOnly, recentTi
 
   const pantryRule = pantryOnly
     ? `STRICT PANTRY-ONLY MODE:
-- You MUST create each dish using ONLY ingredients from the user's stocked home pantry list below (plus tap water).
-- Do NOT include ANY ingredient that is not in the stocked pantry list.
-- Match the ingredient names closely to the user's pantry names so the app recognizes them as stocked at home.
+- You MUST create each dish using ONLY ingredients from the user's stocked home pantry list below (plus tap Water).
+- CRITICAL: Do NOT include ANY ingredient that is not in the stocked list — not even salt, pepper, oil, garlic, or garnish unless they are explicitly listed below!
+- Copy each ingredient's exact name verbatim from the stocked list below so the app matches it 100% as stocked at home.
 - Stocked home pantry: ${stocked.join(", ") || "(empty)"}.`
     : stocked.length > 0
       ? `The user currently has these items stocked at home: ${stocked.join(", ")}. Prefer simple, everyday Singapore supermarket ingredients (NTUC FairPrice, Cold Storage, Sheng Siong — 5–9 total ingredients per dish) and reuse their stocked items naturally.`
@@ -107,6 +107,7 @@ async function generateWithGemini(apiKey, params) {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 0.95,
+          thinkingConfig: { thinkingBudget: 0 },
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA
         }
