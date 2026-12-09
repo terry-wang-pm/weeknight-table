@@ -1,5 +1,5 @@
 // Network-first Service Worker so Telegram Mini App & PWA always receive updates immediately
-const CACHE_NAME = "weeknight-table-v8";
+const CACHE_NAME = "weeknight-table-v9";
 const ASSETS = [
   "./",
   "./index.html",

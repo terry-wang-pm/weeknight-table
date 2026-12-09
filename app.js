@@ -446,7 +446,8 @@ async function requestAIMeals(count = 1) {
     clearTimeout(timer);
 
     if (!res.ok) {
-      if (res.status === 404 || res.status === 405 || res.status === 503) {
+      // Only disable live endpoint on hard 404/405 (static host with no /api/suggest backend)
+      if (res.status === 404 || res.status === 405) {
         aiAvailable = false;
       }
       return null;
@@ -464,12 +465,13 @@ async function requestAIMeals(count = 1) {
     return data.meals;
   } catch (e) {
     clearTimeout(timer);
-    if (aiAvailable === null) aiAvailable = false;
+    // Do NOT permanently lock aiAvailable = false on a transient abort/network hiccup
+    if (window.location.protocol === "file:") aiAvailable = false;
     return null;
   }
 }
 
-async function fetchFreshUnlimitedMeals({ replaceDeck = false } = {}) {
+async function fetchFreshUnlimitedMeals({ replaceDeck = false, silentFallback = false } = {}) {
   if (aiAvailable === false) return false;
   if (state.pantryOnly && state.pantryItems.filter((p) => p.stocked).length === 0) {
     deck = [];
@@ -500,23 +502,22 @@ async function fetchFreshUnlimitedMeals({ replaceDeck = false } = {}) {
     return true;
   }
 
-  // Graceful fallback to local starter library
+  // Graceful single-turn fallback to local starter library (next tap will still retry live web!)
   if (replaceDeck) rebuildLocalDeck();
   renderAll();
+  if (!silentFallback && aiAvailable !== false) {
+    showToast("Live web scrape timed out — showing a quick local pick (tap again to retry)");
+  }
   return false;
 }
 
 async function refreshForFilterChange() {
-  if (aiAvailable === true) {
-    const ok = await fetchFreshUnlimitedMeals({ replaceDeck: true });
+  if (aiAvailable !== false && !(state.pantryOnly && state.pantryItems.filter((p) => p.stocked).length === 0)) {
+    const ok = await fetchFreshUnlimitedMeals({ replaceDeck: true, silentFallback: true });
     if (ok) return;
   }
   rebuildLocalDeck();
   renderAll();
-  // If Pantry Only yields 0 local matches and AI hasn't been ruled out yet, try AI automatically!
-  if (state.pantryOnly && deck.length === 0 && aiAvailable === null && state.pantryItems.some((p) => p.stocked)) {
-    await fetchFreshUnlimitedMeals({ replaceDeck: true });
-  }
 }
 
 function formatScaled(qty, unit) {
@@ -1071,10 +1072,11 @@ function renderStage() {
   const stage = document.getElementById("meal-stage");
 
   if (isLoadingAI) {
+    const styleLabel = state.tag === "air-fry" ? "air-fryer " : "";
     stage.innerHTML = `
       <div class="panel loading-card">
-        <h2 class="section-title">${state.pantryOnly ? "Creating a dinner strictly from your home pantry..." : "Crafting a fresh ≤" + state.maxTime + "m nutritious dinner..."}</h2>
-        <p class="section-sub">Checking your saved pantry and balancing nutrition.</p>
+        <h2 class="section-title">${state.pantryOnly ? "Finding a dinner strictly from your home pantry..." : `Finding a fresh ≤${state.maxTime}m ${styleLabel}recipe from the web...`}</h2>
+        <p class="section-sub">Scraping live recipe sites &amp; matching against your saved pantry.</p>
       </div>
     `;
     return;
@@ -1981,8 +1983,26 @@ populatePantrySuggestions();
 rebuildLocalDeck();
 renderAll();
 
+function startInitialLiveFetch() {
+  if (state.pantryOnly && state.pantryItems.filter((p) => p.stocked).length === 0) {
+    renderAll();
+    return;
+  }
+  fetchFreshUnlimitedMeals({ replaceDeck: true, silentFallback: true });
+}
+
 if (inTelegram) {
+  let bootFetched = false;
+  const triggerBootFetchOnce = () => {
+    if (bootFetched) return;
+    bootFetched = true;
+    startInitialLiveFetch();
+  };
+  // Never let a slow Telegram CloudStorage call stall initial live recipe loading
+  const cloudFallbackTimer = setTimeout(triggerBootFetchOnce, 1200);
+
   Promise.all([loadCloudPantry(), loadCloudState()]).then(([cloudPantry, cloudState]) => {
+    clearTimeout(cloudFallbackTimer);
     let changed = false;
 
     if (cloudState) {
@@ -2023,11 +2043,15 @@ if (inTelegram) {
       });
     }
 
-    if (changed) {
-      rebuildLocalDeck();
+    if (!bootFetched) {
+      if (changed) renderAll();
+      triggerBootFetchOnce();
+    } else if (changed) {
       renderAll();
     }
   });
+} else {
+  startInitialLiveFetch();
 }
 
 if ("serviceWorker" in navigator) {
