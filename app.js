@@ -1,4 +1,5 @@
 import { MEALS as STARTER_MEALS, AISLE_ORDER } from "./meals.js";
+import { generatePantryChefMeals } from "./lib/pantryChef.js";
 import {
   isTelegramMiniApp,
   getTelegramUserFirstName,
@@ -387,13 +388,29 @@ function getBaseFilteredStarterMeals() {
 }
 
 function getPantryOnlyStarterCount() {
-  return getBaseFilteredStarterMeals().filter((m) => splitMealIngredients(m).buy.length === 0).length;
+  const starterCount = getBaseFilteredStarterMeals().filter((m) => splitMealIngredients(m).buy.length === 0).length;
+  const chefMatches = generatePantryChefMeals({
+    pantryItems: state.pantryItems,
+    maxTime: state.maxTime,
+    tag: state.tag,
+    count: 25
+  });
+  return starterCount + chefMatches.length;
 }
 
 function getFilteredLocalMeals() {
   const base = getBaseFilteredStarterMeals();
   if (!state.pantryOnly) return base;
-  return base.filter((m) => splitMealIngredients(m).buy.length === 0);
+  const starterMatches = base.filter((m) => splitMealIngredients(m).buy.length === 0);
+  const chefMatches = generatePantryChefMeals({
+    pantryItems: state.pantryItems,
+    maxTime: state.maxTime,
+    tag: state.tag,
+    count: 15,
+    recentTitles: recentAITitles.slice(-20)
+  }).filter((m) => splitMealIngredients(m).buy.length === 0);
+  chefMatches.forEach((m) => generatedMeals.set(m.id, m));
+  return [...chefMatches, ...starterMatches];
 }
 
 function getClosestPantryMatches(limit = 3) {
@@ -941,6 +958,7 @@ function renderSpotlightMeal(meal) {
                 <span>·</span>
                 <span>${escapeHtml(meal.cuisine)}</span>
                 ${isAirFry ? `<span class="time-chip">Air-Fry Only</span>` : ""}
+                ${meal.isPantryChef ? `<span class="highlight-chip">Pantry Chef</span>` : ""}
                 ${meal.isGenerated ? `<span class="highlight-chip">AI Generated</span>` : ""}
                 ${sourceLinkHtml}
                 ${buy.length === 0 ? `<span class="highlight-chip">100% In Pantry</span>` : ""}

@@ -4,6 +4,7 @@
 
 import { scrapeLiveWebRecipes, fetchTheMealDbRecipes, scrapeRecipeUrl } from "../lib/webScraper.js";
 import { mealFitsPantryOnly } from "../lib/recipeParser.js";
+import { generatePantryChefMeals } from "../lib/pantryChef.js";
 
 const MODEL = "gemini-2.5-flash";
 
@@ -209,6 +210,23 @@ export default {
       }
 
       if (pantryOnly) {
+        meals = meals.filter((m) => mealFitsPantryOnly(m, pantryItems));
+
+        if (meals.length < count) {
+          const remaining = count - meals.length;
+          const chefMeals = generatePantryChefMeals({
+            pantryItems,
+            maxTime,
+            tag,
+            count: remaining,
+            recentTitles: [...recentTitles, ...meals.map((m) => m.name)]
+          });
+          meals.push(...chefMeals);
+          if (chefMeals.length > 0 && meals.every((m) => m.isPantryChef)) {
+            sourceUsed = "pantry-chef";
+          }
+        }
+
         meals = meals.filter((m) => mealFitsPantryOnly(m, pantryItems));
         if (meals.length === 0) {
           return json({ meals: [], pantryOnlyNoMatch: true, sourceUsed, hasAI: Boolean(apiKey) });

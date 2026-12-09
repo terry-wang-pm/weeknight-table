@@ -4,6 +4,7 @@
 
 import { scrapeLiveWebRecipes, fetchTheMealDbRecipes, scrapeRecipeUrl } from "../lib/webScraper.js";
 import { mealFitsPantryOnly } from "../lib/recipeParser.js";
+import { generatePantryChefMeals } from "../lib/pantryChef.js";
 
 const MODEL = "gemini-2.5-flash";
 
@@ -221,6 +222,24 @@ export default async function handler(req, res) {
 
     // Ironclad strict Pantry-Only verification across ALL sources (zero unstocked ingredients allowed)
     if (pantryOnly) {
+      meals = meals.filter((m) => mealFitsPantryOnly(m, pantryItems));
+
+      // Creative Singapore Pantry Chef: compose varied, realistic dishes strictly from the user's exact pantry!
+      if (meals.length < count) {
+        const remaining = count - meals.length;
+        const chefMeals = generatePantryChefMeals({
+          pantryItems,
+          maxTime,
+          tag,
+          count: remaining,
+          recentTitles: [...recentTitles, ...meals.map((m) => m.name)]
+        });
+        meals.push(...chefMeals);
+        if (chefMeals.length > 0 && meals.every((m) => m.isPantryChef)) {
+          sourceUsed = "pantry-chef";
+        }
+      }
+
       meals = meals.filter((m) => mealFitsPantryOnly(m, pantryItems));
       if (meals.length === 0) {
         res.status(200).json({ meals: [], pantryOnlyNoMatch: true, sourceUsed, hasAI: Boolean(apiKey) });
