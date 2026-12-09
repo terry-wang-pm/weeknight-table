@@ -1,0 +1,222 @@
+// Vercel Serverless Function — Unlimited Real Web Recipes + AI Meal Generator
+// Works OUT OF THE BOX with zero API keys (live Schema.org web recipe scraping + TheMealDB).
+// Optional: set GEMINI_API_KEY in Vercel to also unlock AI synthesis & strict Pantry-Only generation.
+
+import { scrapeLiveWebRecipes, fetchTheMealDbRecipes, scrapeRecipeUrl } from "../lib/webScraper.js";
+
+const MODEL = "gemini-2.5-flash";
+
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    meals: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          cuisine: { type: "STRING" },
+          summary: { type: "STRING" },
+          prepMin: { type: "INTEGER" },
+          cookMin: { type: "INTEGER" },
+          tags: { type: "ARRAY", items: { type: "STRING" } },
+          nutrition: {
+            type: "OBJECT",
+            properties: {
+              calories: { type: "INTEGER" },
+              protein: { type: "INTEGER" },
+              carbs: { type: "INTEGER" },
+              fat: { type: "INTEGER" },
+              fiber: { type: "INTEGER" },
+              highlight: { type: "STRING" }
+            },
+            required: ["calories", "protein", "carbs", "fat", "fiber", "highlight"]
+          },
+          ingredients: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                name: { type: "STRING" },
+                qty: { type: "NUMBER" },
+                unit: { type: "STRING" },
+                aisle: {
+                  type: "STRING",
+                  enum: ["Produce", "Meat & Seafood", "Dairy & Refrigerated", "Bakery & Dry Goods", "Dry Goods", "Pantry"]
+                }
+              },
+              required: ["name", "qty", "unit", "aisle"]
+            }
+          },
+          steps: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["name", "cuisine", "summary", "prepMin", "cookMin", "tags", "nutrition", "ingredients", "steps"]
+      }
+    }
+  },
+  required: ["meals"]
+};
+
+function buildPrompt({ maxTime, tag, servings, pantryItems, pantryOnly, recentTitles, count }) {
+  const stocked = (pantryItems || []).filter((p) => p.stocked).map((p) => (p.qty ? `${p.name} (${p.qty})` : p.name));
+  const styleRule = tag && tag !== "all" ? `Every dish MUST fit the style/diet: "${tag}".` : "Mix varied global weeknight cuisines.";
+  const avoidRule = recentTitles?.length
+    ? `Do NOT repeat or closely duplicate any of these recently suggested dishes: ${recentTitles.slice(-25).join("; ")}.`
+    : "";
+
+  const pantryRule = pantryOnly
+    ? `STRICT PANTRY-ONLY MODE:
+- You MUST create each dish using ONLY ingredients from the user's stocked home pantry list below (plus tap water).
+- Do NOT include ANY ingredient that is not in the stocked pantry list.
+- Match the ingredient names closely to the user's pantry names so the app recognizes them as stocked at home.
+- Stocked home pantry: ${stocked.join(", ") || "(empty)"}.`
+    : stocked.length > 0
+      ? `The user currently has these items stocked at home: ${stocked.join(", ")}. Prefer simple, widely available grocery ingredients (5–9 total ingredients per dish) and reuse their stocked items naturally where it makes sense.`
+      : "Use 5–9 simple, everyday grocery store ingredients per dish (no obscure specialty items).";
+
+  return `Generate ${count} distinct, genuinely delicious, nutritious weeknight dinner recipe${count > 1 ? "s" : ""} for someone coming home after a busy workday.
+
+Hard constraints:
+- Total time (prepMin + cookMin) MUST be <= ${maxTime} minutes.
+- Balanced nutrition: prioritize lean/plant protein, vegetables, fiber, and smart carbs/healthy fats.
+- Calibrate ALL ingredient quantities for 2 servings (the client scales dynamically for ${servings} servings). Use clean numbers (e.g. 0.5, 1, 2, 12) and standard units.
+- Keep instructions crisp and practical: 3–5 clear steps max.
+- ${styleRule}
+- ${pantryRule}
+- ${avoidRule}
+- Allowed tags: "high-protein", "vegetarian", "one-pan", "no-cook", "low-carb", "mediterranean".`;
+}
+
+async function generateWithGemini(apiKey, params) {
+  const prompt = buildPrompt(params);
+  const geminiRes = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.95,
+          responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA
+        }
+      })
+    }
+  );
+  if (!geminiRes.ok) return [];
+  const data = await geminiRes.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawText) return [];
+  const parsed = JSON.parse(rawText);
+  return (parsed.meals || []).map((meal, idx) => ({
+    ...meal,
+    id: `ai-${Date.now().toString(36)}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+    isGenerated: true
+  }));
+}
+
+export default async function handler(req, res) {
+  const allowedOrigin = process.env.ALLOWED_ORIGIN || "*";
+  res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+
+    // Mode A: Import / scrape a specific recipe URL pasted by the user
+    if (body.action === "import" && body.url) {
+      const meal = await scrapeRecipeUrl(String(body.url).trim());
+      res.status(200).json({ meals: [meal], sourceUsed: "web-url" });
+      return;
+    }
+
+    const maxTime = Math.min(45, Math.max(10, Number(body.maxTime) || 45));
+    const tag = String(body.tag || "all");
+    const servings = Math.min(8, Math.max(1, Number(body.servings) || 2));
+    const count = Math.min(3, Math.max(1, Number(body.count) || 1));
+    const pantryItems = Array.isArray(body.pantryItems) ? body.pantryItems.slice(0, 80) : [];
+    const pantryOnly = Boolean(body.pantryOnly);
+    const recentTitles = Array.isArray(body.recentTitles) ? body.recentTitles.slice(-25) : [];
+    const source = ["auto", "web", "ai"].includes(body.source) ? body.source : "auto";
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (pantryOnly && pantryItems.filter((p) => p.stocked).length === 0) {
+      res.status(400).json({ error: "Add and save stocked items in My Pantry first." });
+      return;
+    }
+
+    let meals = [];
+    let sourceUsed = "web";
+
+    // 1. Strict AI mode or Pantry-Only with Gemini key
+    if (source === "ai" || (source === "auto" && pantryOnly && apiKey)) {
+      if (!apiKey) {
+        res.status(503).json({ error: "GEMINI_API_KEY is not configured. Switch source to 'Real Web Recipes' or add GEMINI_API_KEY." });
+        return;
+      }
+      meals = await generateWithGemini(apiKey, { maxTime, tag, servings, pantryItems, pantryOnly, recentTitles, count });
+      sourceUsed = "ai";
+    }
+
+    // 2. Real online recipes via Schema.org JSON-LD scraping (works with ZERO API keys)
+    if (meals.length < count && source !== "ai") {
+      const remaining = count - meals.length;
+      if (!pantryOnly) {
+        const scraped = await scrapeLiveWebRecipes({ maxTime, tag, count: remaining, recentTitles });
+        meals.push(...scraped);
+        if (scraped.length > 0) sourceUsed = "web-scrape";
+      }
+    }
+
+    // 3. Top up with live TheMealDB API (real recipes, zero API keys)
+    if (meals.length < count && source !== "ai") {
+      const remaining = count - meals.length;
+      const fromMealDb = await fetchTheMealDbRecipes({
+        tag,
+        pantryItems,
+        pantryOnly,
+        count: remaining,
+        recentTitles: [...recentTitles, ...meals.map((m) => m.name)]
+      });
+      meals.push(...fromMealDb);
+      if (fromMealDb.length > 0 && sourceUsed === "web") sourceUsed = "themealdb";
+    }
+
+    // 4. Final fallback to Gemini AI if in auto mode and web sources came up short
+    if (meals.length < count && source === "auto" && apiKey) {
+      const remaining = count - meals.length;
+      const aiMeals = await generateWithGemini(apiKey, {
+        maxTime,
+        tag,
+        servings,
+        pantryItems,
+        pantryOnly,
+        recentTitles: [...recentTitles, ...meals.map((m) => m.name)],
+        count: remaining
+      });
+      meals.push(...aiMeals);
+      if (aiMeals.length > 0) sourceUsed = meals.some((m) => m.isScraped) ? "hybrid" : "ai";
+    }
+
+    if (meals.length === 0) {
+      res.status(502).json({ error: "No live recipes returned for those filters right now." });
+      return;
+    }
+
+    res.status(200).json({ meals: meals.slice(0, count), sourceUsed, hasAI: Boolean(apiKey) });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "Failed to fetch live recipes" });
+  }
+}

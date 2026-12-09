@@ -1,0 +1,226 @@
+// Telegram Mini App SDK Bridge for Weeknight Table
+// Gracefully degrades to a no-op when running in a standard browser / PWA.
+
+const CLOUD_KEY = "wt_sync_v1";
+
+function getRawWebApp() {
+  return typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp
+    ? window.Telegram.WebApp
+    : null;
+}
+
+export function isTelegramMiniApp() {
+  const tg = getRawWebApp();
+  if (!tg) return false;
+  return Boolean(tg.initData || (tg.platform && tg.platform !== "unknown"));
+}
+
+export function getTelegramUserFirstName() {
+  const tg = getRawWebApp();
+  return tg?.initDataUnsafe?.user?.first_name || "";
+}
+
+function hexToRgba(hex, alpha) {
+  if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return null;
+  let clean = hex.slice(1);
+  if (clean.length === 3) {
+    clean = clean.split("").map((c) => c + c).join("");
+  }
+  if (clean.length !== 6) return null;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+export function applyTelegramTheme() {
+  const tg = getRawWebApp();
+  if (!isTelegramMiniApp() || !tg.themeParams) return;
+
+  const p = tg.themeParams;
+  const root = document.documentElement;
+  root.classList.add("is-telegram");
+  if (tg.colorScheme === "dark") {
+    root.classList.add("tg-dark");
+    root.classList.remove("tg-light");
+  } else {
+    root.classList.add("tg-light");
+    root.classList.remove("tg-dark");
+  }
+
+  const bg = p.secondary_bg_color || p.bg_color;
+  const surface = p.section_bg_color || p.bg_color;
+  if (bg) root.style.setProperty("--bg", bg);
+  if (surface) root.style.setProperty("--surface", surface);
+  if (p.bg_color && p.secondary_bg_color) {
+    root.style.setProperty("--surface-subtle", p.secondary_bg_color);
+  }
+  if (p.text_color) root.style.setProperty("--ink", p.text_color);
+  if (p.hint_color) root.style.setProperty("--ink-muted", p.hint_color);
+  if (p.section_separator_color) {
+    root.style.setProperty("--border", p.section_separator_color);
+  }
+  if (p.button_color) {
+    root.style.setProperty("--primary", p.button_color);
+    root.style.setProperty("--primary-hover", p.button_color);
+    const soft = hexToRgba(p.button_color, 0.14);
+    if (soft) root.style.setProperty("--primary-soft", soft);
+  }
+  if (p.button_text_color) {
+    root.style.setProperty("--primary-fg", p.button_text_color);
+  }
+  if (p.destructive_text_color) {
+    root.style.setProperty("--danger", p.destructive_text_color);
+  }
+
+  try {
+    if (bg) tg.setBackgroundColor(bg);
+    if (surface) tg.setHeaderColor(surface);
+  } catch (e) {}
+}
+
+export function initTelegramMiniApp({ onBack }) {
+  const tg = getRawWebApp();
+  if (!isTelegramMiniApp()) return false;
+
+  try {
+    tg.ready();
+    tg.expand();
+  } catch (e) {}
+
+  applyTelegramTheme();
+
+  try {
+    tg.onEvent("themeChanged", applyTelegramTheme);
+  } catch (e) {}
+
+  if (tg.BackButton && typeof onBack === "function") {
+    try {
+      tg.BackButton.onClick(onBack);
+    } catch (e) {}
+  }
+
+  return true;
+}
+
+export function setTelegramBackButton(visible) {
+  const tg = getRawWebApp();
+  if (!isTelegramMiniApp() || !tg.BackButton) return;
+  try {
+    if (visible) tg.BackButton.show();
+    else tg.BackButton.hide();
+  } catch (e) {}
+}
+
+let currentMainButtonHandler = null;
+
+export function configureTelegramMainButton({ visible, text, onClick, color }) {
+  const tg = getRawWebApp();
+  if (!isTelegramMiniApp() || !tg.MainButton) return;
+
+  try {
+    if (currentMainButtonHandler) {
+      tg.MainButton.offClick(currentMainButtonHandler);
+      currentMainButtonHandler = null;
+    }
+
+    if (!visible) {
+      tg.MainButton.hide();
+      return;
+    }
+
+    tg.MainButton.setText(text);
+    if (color) {
+      tg.MainButton.setParams({ color });
+    }
+    if (typeof onClick === "function") {
+      currentMainButtonHandler = onClick;
+      tg.MainButton.onClick(currentMainButtonHandler);
+    }
+    tg.MainButton.show();
+  } catch (e) {}
+}
+
+export function hapticImpact(style = "light") {
+  const tg = getRawWebApp();
+  if (!isTelegramMiniApp()) return;
+  try {
+    tg.HapticFeedback?.impactOccurred(style);
+  } catch (e) {}
+}
+
+export function hapticSelection() {
+  const tg = getRawWebApp();
+  if (!isTelegramMiniApp()) return;
+  try {
+    tg.HapticFeedback?.selectionChanged();
+  } catch (e) {}
+}
+
+export function hapticNotify(type = "success") {
+  const tg = getRawWebApp();
+  if (!isTelegramMiniApp()) return;
+  try {
+    tg.HapticFeedback?.notificationOccurred(type);
+  } catch (e) {}
+}
+
+export function shareGroceryListToTelegram(text) {
+  const tg = getRawWebApp();
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(" ")}&text=${encodeURIComponent(text)}`;
+  if (isTelegramMiniApp() && typeof tg.openTelegramLink === "function") {
+    try {
+      tg.openTelegramLink(shareUrl);
+      return true;
+    } catch (e) {}
+  }
+  return false;
+}
+
+function hasCloudStorage() {
+  const tg = getRawWebApp();
+  return Boolean(
+    isTelegramMiniApp() &&
+      tg.CloudStorage &&
+      (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("6.9"))
+  );
+}
+
+export function loadCloudState() {
+  return new Promise((resolve) => {
+    if (!hasCloudStorage()) {
+      resolve(null);
+      return;
+    }
+    try {
+      const tg = getRawWebApp();
+      tg.CloudStorage.getItem(CLOUD_KEY, (err, value) => {
+        if (err || !value) {
+          resolve(null);
+          return;
+        }
+        try {
+          resolve(JSON.parse(value));
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+let cloudSaveTimer = null;
+
+export function saveCloudState(compactState) {
+  if (!hasCloudStorage()) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(() => {
+    try {
+      const serialized = JSON.stringify(compactState);
+      if (serialized.length > 4000) return;
+      getRawWebApp().CloudStorage.setItem(CLOUD_KEY, serialized);
+    } catch (e) {}
+  }, 250);
+}

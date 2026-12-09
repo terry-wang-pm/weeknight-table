@@ -1,0 +1,10 @@
+{
+  "name": "Weeknight Table — Quick Nutritious Dinners",
+  "short_name": "Weeknight Table",
+  "description": "Nutritious dinners under 45 minutes with continuous refresh and a pantry-aware Way Home grocery pickup list.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#2C5444",
+  "orientation": "portrait-primary"
+}

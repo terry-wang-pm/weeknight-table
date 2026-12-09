@@ -1,0 +1,7 @@
+{
+  "name": "weeknight-table",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Weeknight Table — Telegram Mini App & web app for nutritious <=45-minute dinners, saveable home pantry, Pantry-Only mode, live real recipe scraping, and Way Home grocery lists."
+}

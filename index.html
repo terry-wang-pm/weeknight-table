@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Weeknight Table — Nutritious ≤45-Min Dinners &amp; Way-Home Grocery List</title>
+  <meta name="description" content="Discover unlimited nutritious, simple-ingredient dinners under 45 minutes after a busy workday, cook from your saved home pantry, and get an aisle-grouped Way Home grocery list." />
+  <meta name="theme-color" content="#2C5444" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7Z"/>
+            <path d="M9 21h6"/>
+            <path d="M12 7v5"/>
+            <path d="M9.5 9.5 12 7l2.5 2.5"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">Weeknight Table</h1>
+          <p id="brand-tagline" class="brand-tagline">Simple, nutritious dinners under 45 minutes — plus only what to grab on your way home.</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button id="tab-discover" data-tab="discover" class="nav-tab is-active">Tonight's Pick</button>
+        <button id="tab-list" data-tab="list" class="nav-tab">
+          <span>Way Home List</span>
+          <span id="nav-list-badge" class="badge">0</span>
+        </button>
+        <button id="tab-pantry" data-tab="pantry" class="nav-tab">
+          <span>My Pantry</span>
+          <span id="nav-pantry-badge" class="badge">0</span>
+          <span id="nav-pantry-dot" class="unsaved-dot hidden" title="Unsaved pantry changes"></span>
+        </button>
+        <button id="tab-saved" data-tab="saved" class="nav-tab">
+          <span>Saved</span>
+          <span id="nav-saved-badge" class="badge">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- VIEW 1: DISCOVER -->
+    <main id="view-discover">
+      <section class="panel filter-bar" aria-label="Meal filters">
+        <div class="filter-row">
+          <div class="filter-group">
+            <span class="filter-label">Time:</span>
+            <button id="time-45" data-time="45" class="pill is-active">≤ 45m</button>
+            <button id="time-30" data-time="30" class="pill">≤ 30m</button>
+            <button id="time-20" data-time="20" class="pill">≤ 20m</button>
+            <button id="btn-pantry-only" class="pill pill-pantry" aria-pressed="false">
+              Pantry Only
+            </button>
+          </div>
+
+          <div class="filter-group">
+            <button id="mobile-filter-toggle" class="pill mobile-only">Style</button>
+
+            <div class="stepper" aria-label="Servings">
+              <span class="filter-label desktop-only">Servings:</span>
+              <button id="servings-dec" aria-label="Decrease servings">−</button>
+              <strong id="servings-val">2</strong>
+              <button id="servings-inc" aria-label="Increase servings">+</button>
+            </div>
+
+            <div class="segmented desktop-only" role="group" aria-label="Display mode">
+              <button id="mode-spotlight" class="is-active">Focus</button>
+              <button id="mode-trio">3-Up</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="secondary-filters" class="secondary-filters is-collapsed-mobile">
+          <div class="filter-group">
+            <span class="filter-label">Style:</span>
+            <button id="tag-all" data-tag="all" class="pill is-soft-active">All</button>
+            <button id="tag-high-protein" data-tag="high-protein" class="pill">High Protein</button>
+            <button id="tag-vegetarian" data-tag="vegetarian" class="pill">Vegetarian</button>
+            <button id="tag-one-pan" data-tag="one-pan" class="pill">One-Pan</button>
+            <button id="tag-no-cook" data-tag="no-cook" class="pill">No-Cook</button>
+            <button id="tag-low-carb" data-tag="low-carb" class="pill">Low-Carb</button>
+            <button id="tag-mediterranean" data-tag="mediterranean" class="pill">Mediterranean</button>
+          </div>
+          <div class="filter-group">
+            <span id="deck-counter" class="deck-counter"></span>
+            <button id="btn-api-settings" class="link-btn" title="Choose live recipe source or import any recipe URL">Live Sources &amp; Import ⚙</button>
+          </div>
+        </div>
+
+        <!-- Live Recipe Sources & URL Import Drawer -->
+        <div id="api-settings-drawer" class="api-drawer hidden">
+          <div class="api-drawer-row" style="align-items:center">
+            <span class="filter-label">Source:</span>
+            <select id="recipe-source-select" class="select-input" aria-label="Recipe source">
+              <option value="auto">Auto (Real Web Recipes + AI)</option>
+              <option value="web">Real Online Recipes Only (No API key)</option>
+              <option value="ai">Unlimited AI Only (Requires GEMINI_API_KEY)</option>
+            </select>
+          </div>
+          <form id="import-url-form" class="api-drawer-row">
+            <input id="import-url-input" class="text-input" type="url" placeholder="Paste any recipe URL to scrape &amp; match your pantry (e.g., budgetbytes.com/...)" />
+            <button type="submit" class="btn btn-primary" style="padding:0.45rem 0.85rem;font-size:0.82rem">Scrape URL</button>
+          </form>
+          <form id="api-endpoint-form" class="api-drawer-row">
+            <input id="api-endpoint-input" class="text-input" type="url" placeholder="Backend Endpoint (default: /api/suggest or Cloudflare Worker URL)" />
+            <button type="submit" class="btn" style="padding:0.45rem 0.85rem;font-size:0.82rem">Connect</button>
+            <button id="btn-api-reset" type="button" class="btn" style="padding:0.45rem 0.75rem;font-size:0.82rem">Default</button>
+          </form>
+          <p id="api-status-text" class="api-status-text"></p>
+        </div>
+      </section>
+
+      <div class="action-strip">
+        <div class="btn-group">
+          <button id="btn-prev" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            Previous
+          </button>
+          <button id="btn-refresh" class="btn btn-primary">
+            <svg id="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span id="btn-refresh-label">Suggest Another</span>
+          </button>
+        </div>
+
+        <div class="kbd-tip desktop-only">
+          <span id="engine-badge" class="engine-badge">Starter Library</span>
+          <span>· Press</span>
+          <kbd>R</kbd>
+          <span>for a fresh meal</span>
+        </div>
+      </div>
+
+      <div id="meal-stage"></div>
+    </main>
+
+    <!-- VIEW 2: WAY HOME LIST -->
+    <section id="view-list" class="panel view-section hidden" aria-label="On Your Way Home grocery list">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">On Your Way Home</h2>
+          <p class="section-sub">Aisle-grouped pickup list — excludes items stocked in your saved home pantry.</p>
+        </div>
+        <div class="btn-group">
+          <button id="btn-share-list" class="btn btn-primary">Share / Copy List</button>
+          <button id="btn-clear-checked" class="btn">Uncheck All</button>
+          <button id="btn-clear-plan" class="btn">Clear Meals</button>
+        </div>
+      </div>
+
+      <div id="planned-meals-bar"></div>
+
+      <form id="custom-item-form" class="custom-form">
+        <input id="custom-item-input" class="text-input" type="text" placeholder="Add an extra commute item (e.g., oat milk, berries, coffee beans)..." />
+        <button id="custom-item-submit" type="submit" class="btn">+ Add</button>
+      </form>
+
+      <div id="grocery-aisles"></div>
+    </section>
+
+    <!-- VIEW 3: MY PANTRY -->
+    <section id="view-pantry" class="panel view-section hidden" aria-label="My home pantry">
+      <div class="section-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap">
+            <h2 class="section-title">My Home Pantry</h2>
+            <span id="pantry-save-status" class="save-status-pill">Not saved yet</span>
+          </div>
+          <p class="section-sub">Build your own home pantry and save it — your saved list becomes your permanent default view and powers Pantry-Only meals.</p>
+        </div>
+        <div class="btn-group">
+          <button id="btn-save-pantry" class="btn btn-primary">Save Pantry</button>
+          <button id="btn-revert-pantry" class="btn hidden">Revert</button>
+          <button id="btn-clear-pantry" class="btn">Clear All</button>
+        </div>
+      </div>
+
+      <form id="pantry-add-form" class="pantry-add-form">
+        <input id="pantry-item-input" class="text-input" type="text" list="pantry-suggestions" placeholder="Add an item you have at home (e.g., eggs, olive oil, garlic, spinach, rice)..." autocomplete="off" />
+        <datalist id="pantry-suggestions"></datalist>
+        <select id="pantry-aisle-select" class="select-input" aria-label="Category">
+          <option value="Pantry">Pantry</option>
+          <option value="Produce">Produce</option>
+          <option value="Dairy & Refrigerated">Dairy &amp; Fridge</option>
+          <option value="Dry Goods">Dry Goods</option>
+          <option value="Meat & Seafood">Meat &amp; Seafood</option>
+        </select>
+        <button id="pantry-add-submit" type="submit" class="btn btn-primary">+ Add</button>
+      </form>
+
+      <div id="pantry-summary" class="pantry-summary"></div>
+      <div id="pantry-grid" class="pantry-grid"></div>
+    </section>
+
+    <!-- VIEW 4: SAVED FAVORITES -->
+    <section id="view-saved" class="panel view-section hidden" aria-label="Saved favorite meals">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Saved Favorites</h2>
+          <p class="section-sub">Your reliable weeknight rotation — open steps or add directly to tonight's grocery list.</p>
+        </div>
+      </div>
+      <div id="saved-grid" class="saved-grid"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
