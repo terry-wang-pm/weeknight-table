@@ -3,6 +3,7 @@
 // Optional: wrangler secret put GEMINI_API_KEY to also enable AI synthesis & strict Pantry-Only generation.
 
 import { scrapeLiveWebRecipes, fetchTheMealDbRecipes, scrapeRecipeUrl } from "../lib/webScraper.js";
+import { mealFitsPantryOnly } from "../lib/recipeParser.js";
 
 const MODEL = "gemini-2.5-flash";
 
@@ -181,6 +182,7 @@ export default {
       if (meals.length < count && source !== "ai") {
         const remaining = count - meals.length;
         const fromMealDb = await fetchTheMealDbRecipes({
+          maxTime,
           tag,
           pantryItems,
           pantryOnly,
@@ -204,6 +206,13 @@ export default {
         });
         meals.push(...aiMeals);
         if (aiMeals.length > 0) sourceUsed = meals.some((m) => m.isScraped) ? "hybrid" : "ai";
+      }
+
+      if (pantryOnly) {
+        meals = meals.filter((m) => mealFitsPantryOnly(m, pantryItems));
+        if (meals.length === 0) {
+          return json({ meals: [], pantryOnlyNoMatch: true, sourceUsed, hasAI: Boolean(apiKey) });
+        }
       }
 
       if (meals.length === 0) {

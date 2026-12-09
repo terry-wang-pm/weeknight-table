@@ -344,10 +344,26 @@ function shuffle(array) {
   return arr;
 }
 
+function isFreeWaterIngredient(name) {
+  const n = normalizeFoodTerm(name);
+  return (
+    n === "water" ||
+    n === "tap water" ||
+    n === "warm water" ||
+    n === "hot water" ||
+    n === "cold water" ||
+    n === "boiling water" ||
+    n === "ice" ||
+    n === "ice water" ||
+    n === "ice cubes"
+  );
+}
+
 function isIngredientAtHome(mealId, ing) {
   const overrideKey = `${mealId}::${ing.name}`;
   if (state.itemOverrides[overrideKey] === "have") return true;
   if (state.itemOverrides[overrideKey] === "buy") return false;
+  if (isFreeWaterIngredient(ing.name)) return true;
   return state.pantryItems.some((p) => pantryItemMatchesIngredient(p, ing));
 }
 
@@ -454,15 +470,27 @@ async function requestAIMeals(count = 1) {
     }
 
     const data = await res.json();
+    aiAvailable = true;
+
+    if (data.pantryOnlyNoMatch) {
+      return [];
+    }
+
     if (!Array.isArray(data.meals) || data.meals.length === 0) return null;
 
-    aiAvailable = true;
-    data.meals.forEach((meal) => {
+    // Client-side ironclad Pantry-Only check: NEVER allow a dish needing unstocked ingredients
+    const accepted = state.pantryOnly
+      ? data.meals.filter((meal) => splitMealIngredients(meal).buy.length === 0)
+      : data.meals;
+
+    if (accepted.length === 0) return state.pantryOnly ? [] : null;
+
+    accepted.forEach((meal) => {
       generatedMeals.set(meal.id, meal);
       recentAITitles.push(meal.name);
       if (recentAITitles.length > 40) recentAITitles.shift();
     });
-    return data.meals;
+    return accepted;
   } catch (e) {
     clearTimeout(timer);
     // Do NOT permanently lock aiAvailable = false on a transient abort/network hiccup
@@ -489,7 +517,7 @@ async function fetchFreshUnlimitedMeals({ replaceDeck = false, silentFallback = 
 
   isLoadingAI = false;
 
-  if (meals && meals.length > 0) {
+  if (Array.isArray(meals) && meals.length > 0) {
     if (replaceDeck) {
       deck = [...meals];
       deckIndex = 0;
@@ -502,10 +530,17 @@ async function fetchFreshUnlimitedMeals({ replaceDeck = false, silentFallback = 
     return true;
   }
 
+  // In Pantry-Only mode, if no live 100% match existed, fall back strictly to local 100%-pantry matches (or empty/closest-matches state)
+  if (state.pantryOnly) {
+    rebuildLocalDeck();
+    renderAll();
+    return false;
+  }
+
   // Graceful single-turn fallback to local starter library (next tap will still retry live web!)
   if (replaceDeck) rebuildLocalDeck();
   renderAll();
-  if (!silentFallback && aiAvailable !== false) {
+  if (!silentFallback && aiAvailable !== false && meals === null) {
     showToast("Live web scrape timed out — showing a quick local pick (tap again to retry)");
   }
   return false;
@@ -1443,7 +1478,15 @@ async function advanceMeal(delta) {
   // Offline / starter library fallback
   if (deck.length <= 1) {
     hapticNotify("warning");
-    showToast(state.pantryOnly ? "Only 1 starter meal matches your pantry — deploy the live backend (⚙) for unlimited real web & AI recipes!" : "Only 1 starter meal matches these filters.");
+    if (state.pantryOnly) {
+      showToast(
+        deck.length === 0
+          ? "No 100% pantry-only dishes match yet — add a staple or check closest matches below"
+          : "Only 1 dish matches 100% of your current pantry"
+      );
+    } else {
+      showToast("Only 1 starter meal matches these filters.");
+    }
     return;
   }
 

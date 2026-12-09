@@ -3,6 +3,7 @@
 // Optional: set GEMINI_API_KEY in Vercel to also unlock AI synthesis & strict Pantry-Only generation.
 
 import { scrapeLiveWebRecipes, fetchTheMealDbRecipes, scrapeRecipeUrl } from "../lib/webScraper.js";
+import { mealFitsPantryOnly } from "../lib/recipeParser.js";
 
 const MODEL = "gemini-2.5-flash";
 
@@ -191,6 +192,7 @@ export default async function handler(req, res) {
     if (meals.length < count && source !== "ai") {
       const remaining = count - meals.length;
       const fromMealDb = await fetchTheMealDbRecipes({
+        maxTime,
         tag,
         pantryItems,
         pantryOnly,
@@ -215,6 +217,15 @@ export default async function handler(req, res) {
       });
       meals.push(...aiMeals);
       if (aiMeals.length > 0) sourceUsed = meals.some((m) => m.isScraped) ? "hybrid" : "ai";
+    }
+
+    // Ironclad strict Pantry-Only verification across ALL sources (zero unstocked ingredients allowed)
+    if (pantryOnly) {
+      meals = meals.filter((m) => mealFitsPantryOnly(m, pantryItems));
+      if (meals.length === 0) {
+        res.status(200).json({ meals: [], pantryOnlyNoMatch: true, sourceUsed, hasAI: Boolean(apiKey) });
+        return;
+      }
     }
 
     if (meals.length === 0) {
