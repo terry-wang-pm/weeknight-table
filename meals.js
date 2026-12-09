@@ -1,656 +1,553 @@
-// Weeknight Table — Curated Nutritious <=45-Minute Meal Dataset
-// All quantities are calibrated for 2 servings and scaled dynamically in app.js.
+// Weeknight Table (Singapore Edition) — Everyday Nutritious <=45-Minute Meals
+// Ingredients tailored for NTUC FairPrice, Cold Storage, Sheng Siong & Giant.
+// All quantities calibrated for 2 servings (metric g / °C) and scaled dynamically.
 
 export const AISLE_ORDER = [
   "Produce",
   "Meat & Seafood",
   "Dairy & Refrigerated",
-  "Bakery & Dry Goods",
   "Dry Goods",
+  "Bakery & Dry Goods",
   "Pantry",
   "Extras"
 ];
 
-export const PANTRY_CATALOG = [
-  { id: "olive-oil", name: "Olive oil", aisle: "Pantry", defaultStocked: true },
-  { id: "salt-pepper", name: "Salt & black pepper", aisle: "Pantry", defaultStocked: true },
-  { id: "garlic", name: "Garlic cloves", aisle: "Produce", defaultStocked: true },
-  { id: "soy-sauce", name: "Soy sauce / tamari", aisle: "Pantry", defaultStocked: true },
-  { id: "sesame-oil", name: "Toasted sesame oil", aisle: "Pantry", defaultStocked: true },
-  { id: "honey", name: "Honey or maple syrup", aisle: "Pantry", defaultStocked: true },
-  { id: "dijon", name: "Dijon mustard", aisle: "Pantry", defaultStocked: true },
-  { id: "rice", name: "Jasmine or brown rice", aisle: "Dry Goods", defaultStocked: true },
-  { id: "quinoa", name: "Quinoa", aisle: "Dry Goods", defaultStocked: true },
-  { id: "canned-chickpeas", name: "Canned chickpeas", aisle: "Pantry", defaultStocked: true },
-  { id: "canned-black-beans", name: "Canned black beans", aisle: "Pantry", defaultStocked: true },
-  { id: "canned-white-beans", name: "Canned cannellini beans", aisle: "Pantry", defaultStocked: true },
-  { id: "broth", name: "Low-sodium chicken or veg broth", aisle: "Pantry", defaultStocked: true },
-  { id: "eggs", name: "Eggs", aisle: "Dairy & Refrigerated", defaultStocked: true },
-  { id: "cumin-paprika", name: "Cumin & smoked paprika", aisle: "Pantry", defaultStocked: true },
-  { id: "red-pepper-flakes", name: "Red pepper flakes", aisle: "Pantry", defaultStocked: true },
-  { id: "peanut-butter", name: "Natural peanut butter", aisle: "Pantry", defaultStocked: true },
-  { id: "rice-vinegar", name: "Rice or apple cider vinegar", aisle: "Pantry", defaultStocked: true }
-];
-
 export const MEALS = [
   {
-    id: "lemon-herb-salmon",
-    name: "Lemon-Herb Sheet-Pan Salmon & Broccolini",
-    cuisine: "Mediterranean",
-    summary: "Flaky roasted salmon and tender charred broccolini finished with bright lemon and garlic — one sheet pan, minimal cleanup.",
-    prepMin: 8,
-    cookMin: 15,
-    tags: ["high-protein", "one-pan", "low-carb", "mediterranean"],
-    nutrition: { calories: 510, protein: 40, carbs: 18, fat: 31, fiber: 6, highlight: "Omega-3 rich · 40g protein" },
+    id: "airfry-soy-garlic-salmon",
+    name: "Air-Fryer Soy-Garlic Salmon & Broccoli",
+    cuisine: "Asian-Home",
+    summary: "Juicy air-fried salmon fillets brushed with light soy, garlic, and honey alongside crisp-tender broccoli florets — zero stove cleanup.",
+    prepMin: 6,
+    cookMin: 12,
+    tags: ["air-fry", "high-protein", "one-pan", "low-carb"],
+    nutrition: { calories: 485, protein: 39, carbs: 16, fat: 29, fiber: 5, highlight: "Air-fry only · 39g protein · Omega-3" },
     ingredients: [
-      { name: "Salmon fillets", qty: 12, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Broccolini (or broccoli florets)", qty: 1, unit: "bunch", aisle: "Produce" },
-      { name: "Cherry tomatoes", qty: 1, unit: "cup", aisle: "Produce" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Fresh dill or parsley", qty: 0.25, unit: "cup", aisle: "Produce" },
-      { name: "Olive oil", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" },
-      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce", pantryId: "garlic" },
-      { name: "Salt & black pepper", qty: 1, unit: "pinch", aisle: "Pantry", pantryId: "salt-pepper" }
+      { name: "Salmon fillets", qty: 300, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Broccoli florets", qty: 250, unit: "g", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 1.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Honey", qty: 1, unit: "tsp", aisle: "Pantry" },
+      { name: "Sesame oil", qty: 1, unit: "tsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1, unit: "tbsp", aisle: "Pantry" }
     ],
     steps: [
-      "Heat oven to 425°F (220°C) and line a sheet pan with parchment.",
-      "Toss broccolini and cherry tomatoes with half the olive oil, minced garlic, salt, and pepper on the pan.",
-      "Nestle salmon fillets on the pan, brush with remaining oil, season, and top with thin lemon slices.",
-      "Roast 13–15 minutes until salmon flakes easily and broccolini tips are lightly crisped.",
-      "Squeeze remaining lemon juice over everything and finish with chopped fresh herbs."
+      "Mix light soy sauce, minced garlic, honey, and sesame oil in a small bowl.",
+      "Toss broccoli florets with cooking oil and a pinch of salt.",
+      "Place salmon fillets and broccoli in the air fryer basket (lined with perforated parchment if preferred) and brush salmon with the soy-garlic glaze.",
+      "Air-fry at 190°C for 10–12 minutes until salmon flakes easily and broccoli edges are lightly charred."
     ]
   },
   {
-    id: "ginger-turkey-stirfry",
-    name: "Ginger-Garlic Turkey & Snap Pea Stir-Fry",
-    cuisine: "Asian-Inspired",
-    summary: "Lean ground turkey seared crisp with sweet snap peas, carrots, and a savory 3-ingredient ginger-soy glaze over warm rice.",
+    id: "airfry-honey-soy-chicken",
+    name: "Air-Fryer Honey-Soy Chicken Thighs & French Beans",
+    cuisine: "Asian-Home",
+    summary: "Caramelised boneless chicken thighs air-fried with crisp garlic French beans — juicy inside, lightly charred outside.",
+    prepMin: 8,
+    cookMin: 16,
+    tags: ["air-fry", "high-protein", "one-pan"],
+    nutrition: { calories: 510, protein: 41, carbs: 24, fat: 26, fiber: 5, highlight: "Air-fry only · 41g protein" },
+    ingredients: [
+      { name: "Boneless chicken thighs", qty: 400, unit: "g", aisle: "Meat & Seafood" },
+      { name: "French beans", qty: 200, unit: "g", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Oyster sauce", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Honey", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Toss boneless chicken thighs with soy sauce, oyster sauce, honey, and half the minced garlic.",
+      "Air-fry chicken at 190°C for 10 minutes.",
+      "Toss trimmed French beans with cooking oil and remaining garlic, then add them to the basket alongside the chicken.",
+      "Air-fry another 6 minutes until chicken is cooked through and glazed and beans are blistered."
+    ]
+  },
+  {
+    id: "airfry-crispy-tofu-mushrooms",
+    name: "Air-Fryer Crispy Sesame Tofu & Shimeji Mushrooms",
+    cuisine: "Asian-Home",
+    summary: "Golden puffed tofu cubes and savoury roasted shimeji mushrooms tossed in a quick soy-sesame drizzle.",
+    prepMin: 8,
+    cookMin: 14,
+    tags: ["air-fry", "vegetarian", "one-pan", "low-carb"],
+    nutrition: { calories: 410, protein: 24, carbs: 22, fat: 24, fiber: 6, highlight: "Air-fry only · 24g plant protein" },
+    ingredients: [
+      { name: "Firm tofu (tau kwa)", qty: 350, unit: "g", aisle: "Dairy & Refrigerated" },
+      { name: "Shimeji or shiitake mushrooms", qty: 200, unit: "g", aisle: "Produce" },
+      { name: "Spring onions", qty: 2, unit: "stalks", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Sesame oil", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Pat firm tofu dry and cut into 2cm cubes; separate shimeji mushrooms.",
+      "Toss tofu with cooking oil and half the soy sauce; air-fry at 200°C for 10 minutes, shaking halfway.",
+      "Add mushrooms tossed with remaining soy sauce and sesame oil; air-fry another 4–5 minutes until crisp and fragrant.",
+      "Top with chopped spring onions and serve as-is or with warm rice."
+    ]
+  },
+  {
+    id: "airfry-black-pepper-chicken-sweet-potato",
+    name: "Air-Fryer Black Pepper Chicken & Sweet Potato Cubes",
+    cuisine: "Local Fusion",
+    summary: "Tender cracked black pepper chicken breast roasted with sweet orange sweet potato cubes and crunchy bell pepper in one basket.",
+    prepMin: 8,
+    cookMin: 17,
+    tags: ["air-fry", "high-protein", "one-pan"],
+    nutrition: { calories: 490, protein: 42, carbs: 46, fat: 14, fiber: 7, highlight: "Air-fry only · 42g lean protein" },
+    ingredients: [
+      { name: "Chicken breast (cubed)", qty: 350, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Sweet potato", qty: 250, unit: "g", aisle: "Produce" },
+      { name: "Red or yellow capsicum", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Oyster sauce", qty: 1.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cracked black pepper", qty: 1, unit: "tsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1.5, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Dice sweet potato into small 1.5cm cubes, toss with half the oil and salt, and air-fry at 195°C for 8 minutes.",
+      "Meanwhile, coat cubed chicken and sliced capsicum with oyster sauce, black pepper, and remaining oil.",
+      "Add chicken and capsicum to the basket with the sweet potatoes and shake to combine.",
+      "Air-fry 8–9 minutes more until chicken is golden and cooked through and sweet potatoes are tender."
+    ]
+  },
+  {
+    id: "airfry-garlic-prawns-asparagus",
+    name: "Air-Fryer Garlic Butter Prawns & Asparagus",
+    cuisine: "Western-Local",
+    summary: "Sweet, snappy prawns and bright green asparagus air-fried in just 8 minutes with garlic, lemon, and a light touch of butter.",
+    prepMin: 7,
+    cookMin: 8,
+    tags: ["air-fry", "high-protein", "one-pan", "low-carb"],
+    nutrition: { calories: 360, protein: 35, carbs: 10, fat: 19, fiber: 4, highlight: "Air-fry only · Ready in 15m" },
+    ingredients: [
+      { name: "Peeled raw prawns", qty: 320, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Asparagus (or French beans)", qty: 200, unit: "g", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Lemon", qty: 0.5, unit: "whole", aisle: "Produce" },
+      { name: "Unsalted butter (melted)", qty: 1.5, unit: "tbsp", aisle: "Dairy & Refrigerated" },
+      { name: "Salt & black pepper", qty: 1, unit: "pinch", aisle: "Pantry" }
+    ],
+    steps: [
+      "Pat prawns dry and snap woody ends off asparagus.",
+      "Toss prawns and asparagus with melted butter, minced garlic, salt, and black pepper.",
+      "Spread evenly in the air fryer basket and cook at 190°C for 7–8 minutes, shaking once at 4 minutes until prawns turn pink.",
+      "Squeeze fresh lemon juice over immediately and serve."
+    ]
+  },
+  {
+    id: "airfry-miso-saba-edamame",
+    name: "Air-Fryer Miso Saba Fish & Roasted Edamame",
+    cuisine: "Japanese",
+    summary: "Classic Singapore weeknight favourite: rich omega-3 saba mackerel fillets glazed with white miso and air-fried till crispy-skinned.",
+    prepMin: 5,
+    cookMin: 12,
+    tags: ["air-fry", "high-protein", "one-pan", "low-carb"],
+    nutrition: { calories: 515, protein: 38, carbs: 16, fat: 33, fiber: 5, highlight: "Air-fry only · Omega-3 powerhouse" },
+    ingredients: [
+      { name: "Saba mackerel fillets (boneless)", qty: 2, unit: "fillets", aisle: "Meat & Seafood" },
+      { name: "Shelled edamame (frozen or chilled)", qty: 150, unit: "g", aisle: "Produce" },
+      { name: "White miso paste", qty: 1.5, unit: "tbsp", aisle: "Dairy & Refrigerated" },
+      { name: "Honey", qty: 1, unit: "tsp", aisle: "Pantry" },
+      { name: "Lemon or calamansi", qty: 1, unit: "whole", aisle: "Produce" }
+    ],
+    steps: [
+      "Pat saba fillets dry and whisk miso paste with honey and 1 tsp warm water.",
+      "Brush the miso glaze over the flesh side of the saba fillets.",
+      "Air-fry at 190°C for 10–12 minutes until bubbling and caramelised, tossing thawed edamame in for the final 3 minutes.",
+      "Serve with fresh lemon or calamansi wedges."
+    ]
+  },
+  {
+    id: "airfry-teriyaki-chicken-capsicum",
+    name: "Air-Fryer Teriyaki Chicken & Baby Corn",
+    cuisine: "Japanese",
+    summary: "Tender bite-sized teriyaki chicken breast air-fried with crisp baby corn and capsicum — great on its own or over rice.",
+    prepMin: 7,
+    cookMin: 12,
+    tags: ["air-fry", "high-protein", "one-pan", "low-carb"],
+    nutrition: { calories: 425, protein: 43, carbs: 22, fat: 17, fiber: 4, highlight: "Air-fry only · 43g protein" },
+    ingredients: [
+      { name: "Chicken breast (diced)", qty: 380, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Baby corn", qty: 150, unit: "g", aisle: "Produce" },
+      { name: "Capsicum (sliced)", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Honey", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Toss diced chicken, halved baby corn, and sliced capsicum with soy sauce, honey, and cooking oil.",
+      "Spread in a single layer in the air fryer basket.",
+      "Air-fry at 195°C for 11–12 minutes, shaking halfway until chicken is glazed and cooked through."
+    ]
+  },
+  {
+    id: "ginger-chicken-french-beans",
+    name: "Ginger-Garlic Minced Chicken & French Bean Rice Bowl",
+    cuisine: "Chinese-Home",
+    summary: "Savory seared minced chicken with crunchy diced French beans, ginger, and light soy over warm steamed rice.",
     prepMin: 8,
     cookMin: 12,
     tags: ["high-protein", "one-pan"],
     nutrition: { calories: 495, protein: 38, carbs: 52, fat: 14, fiber: 6, highlight: "38g lean protein · 20 min total" },
     ingredients: [
-      { name: "Lean ground turkey", qty: 1, unit: "lb", aisle: "Meat & Seafood" },
-      { name: "Sugar snap peas", qty: 8, unit: "oz", aisle: "Produce" },
-      { name: "Matchstick carrots", qty: 1, unit: "cup", aisle: "Produce" },
-      { name: "Fresh ginger root", qty: 1, unit: "tbsp", aisle: "Produce" },
-      { name: "Scallions", qty: 3, unit: "stalks", aisle: "Produce" },
-      { name: "Jasmine or brown rice", qty: 1, unit: "cup", aisle: "Dry Goods", pantryId: "rice" },
-      { name: "Soy sauce / tamari", qty: 2.5, unit: "tbsp", aisle: "Pantry", pantryId: "soy-sauce" },
-      { name: "Toasted sesame oil", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "sesame-oil" },
-      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce", pantryId: "garlic" }
+      { name: "Lean minced chicken", qty: 350, unit: "g", aisle: "Meat & Seafood" },
+      { name: "French beans (diced)", qty: 200, unit: "g", aisle: "Produce" },
+      { name: "Fresh ginger", qty: 1, unit: "tbsp", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Spring onions", qty: 2, unit: "stalks", aisle: "Produce" },
+      { name: "Jasmine or brown rice", qty: 180, unit: "g", aisle: "Dry Goods" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Sesame oil", qty: 1, unit: "tbsp", aisle: "Pantry" }
     ],
     steps: [
-      "Start cooking rice (or microwave pre-cooked rice pouches to save 10 minutes).",
-      "Sear ground turkey in a hot skillet with sesame oil for 5–6 minutes until browned in spots.",
-      "Add grated ginger, minced garlic, snap peas, and matchstick carrots; stir-fry 3 minutes until crisp-tender.",
-      "Pour in soy sauce (plus a splash of water or honey if desired) and toss 1 minute to glaze.",
-      "Serve over rice topped with sliced scallions."
+      "Cook rice (or warm microwaveable rice packs to save time).",
+      "Sear minced chicken in a hot wok or skillet with sesame oil for 5 minutes until lightly browned.",
+      "Add minced ginger, garlic, and diced French beans; stir-fry 4 minutes until bright and crisp-tender.",
+      "Splash in light soy sauce and 2 tbsp water, toss 1 minute, and serve over rice with spring onions."
     ]
   },
   {
-    id: "med-chickpea-quinoa",
-    name: "Warm Mediterranean Chickpea & Feta Quinoa Bowl",
-    cuisine: "Mediterranean",
-    summary: "Crispy spiced chickpeas, juicy cucumber, wilted spinach, and tangy feta over fluffy quinoa with a zesty lemon-olive oil drizzle.",
-    prepMin: 8,
-    cookMin: 15,
-    tags: ["vegetarian", "mediterranean"],
-    nutrition: { calories: 520, protein: 21, carbs: 58, fat: 22, fiber: 12, highlight: "12g fiber · Plant-forward" },
-    ingredients: [
-      { name: "Baby spinach", qty: 3, unit: "cups", aisle: "Produce" },
-      { name: "Persian cucumbers", qty: 2, unit: "whole", aisle: "Produce" },
-      { name: "Cherry tomatoes", qty: 1, unit: "cup", aisle: "Produce" },
-      { name: "Crumbled feta cheese", qty: 3, unit: "oz", aisle: "Dairy & Refrigerated" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Quinoa", qty: 0.75, unit: "cup", aisle: "Dry Goods", pantryId: "quinoa" },
-      { name: "Canned chickpeas", qty: 1, unit: "can", aisle: "Pantry", pantryId: "canned-chickpeas" },
-      { name: "Cumin & smoked paprika", qty: 1, unit: "tsp", aisle: "Pantry", pantryId: "cumin-paprika" },
-      { name: "Olive oil", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
-    ],
-    steps: [
-      "Simmer rinsed quinoa in 1.5 cups salted water for 14 minutes until fluffy.",
-      "Meanwhile, warm olive oil in a skillet and sauté drained chickpeas with cumin and paprika for 6 minutes until lightly crisp.",
-      "Toss baby spinach into the warm skillet for 1 minute until just wilted.",
-      "Assemble bowls with quinoa, warm chickpeas and spinach, diced cucumber, halved tomatoes, and feta.",
-      "Finish with fresh lemon juice, a drizzle of olive oil, and cracked black pepper."
-    ]
-  },
-  {
-    id: "pesto-chicken-skillet",
-    name: "15-Minute Pesto Chicken & Cherry Tomato Skillet",
-    cuisine: "Italian",
-    summary: "Juicy bite-sized chicken breast tossed with blistered tomatoes, baby zucchini, and vibrant basil pesto in a single skillet.",
-    prepMin: 5,
-    cookMin: 10,
-    tags: ["high-protein", "one-pan", "low-carb", "mediterranean"],
-    nutrition: { calories: 470, protein: 42, carbs: 14, fat: 27, fiber: 4, highlight: "Ready in 15m · 42g protein" },
-    ingredients: [
-      { name: "Chicken breast (diced)", qty: 1, unit: "lb", aisle: "Meat & Seafood" },
-      { name: "Fresh basil pesto", qty: 3, unit: "tbsp", aisle: "Dairy & Refrigerated" },
-      { name: "Cherry tomatoes", qty: 1.5, unit: "cups", aisle: "Produce" },
-      { name: "Zucchini", qty: 1, unit: "medium", aisle: "Produce" },
-      { name: "Grated Parmesan", qty: 2, unit: "tbsp", aisle: "Dairy & Refrigerated" },
-      { name: "Olive oil", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" },
-      { name: "Salt & black pepper", qty: 1, unit: "pinch", aisle: "Pantry", pantryId: "salt-pepper" }
-    ],
-    steps: [
-      "Cut chicken into 1-inch pieces and slice zucchini into half-moons.",
-      "Heat olive oil in a large skillet over medium-high heat and sear chicken 5–6 minutes until golden and cooked through.",
-      "Add zucchini and cherry tomatoes; cook 3–4 minutes until tomatoes burst and zucchini is tender-crisp.",
-      "Turn off heat, stir in basil pesto until everything is glossy and coated, and top with Parmesan."
-    ]
-  },
-  {
-    id: "crispy-tofu-bok-choy",
-    name: "Crispy Sesame Tofu & Baby Bok Choy Bowl",
-    cuisine: "Asian-Inspired",
-    summary: "Golden pan-seared tofu and tender baby bok choy tossed in a glossy honey-soy sesame glaze over steamed rice.",
-    prepMin: 10,
-    cookMin: 15,
-    tags: ["vegetarian"],
-    nutrition: { calories: 515, protein: 24, carbs: 60, fat: 19, fiber: 7, highlight: "24g plant protein · Iron & calcium" },
-    ingredients: [
-      { name: "Extra-firm tofu", qty: 14, unit: "oz", aisle: "Dairy & Refrigerated" },
-      { name: "Baby bok choy", qty: 12, unit: "oz", aisle: "Produce" },
-      { name: "Scallions", qty: 3, unit: "stalks", aisle: "Produce" },
-      { name: "Jasmine or brown rice", qty: 1, unit: "cup", aisle: "Dry Goods", pantryId: "rice" },
-      { name: "Soy sauce / tamari", qty: 2.5, unit: "tbsp", aisle: "Pantry", pantryId: "soy-sauce" },
-      { name: "Honey or maple syrup", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "honey" },
-      { name: "Toasted sesame oil", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "sesame-oil" },
-      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce", pantryId: "garlic" }
-    ],
-    steps: [
-      "Cook rice according to package instructions. Pat tofu dry with a towel and cube.",
-      "Sear tofu cubes in a nonstick pan with 1 tbsp oil over medium-high heat for 7–8 minutes until crisp and golden.",
-      "Halve baby bok choy lengthwise and add to the skillet with minced garlic and 2 tbsp water; cover 2 minutes until bright green.",
-      "Whisk soy sauce, honey/maple, and sesame oil; pour over tofu and bok choy and toss 1 minute.",
-      "Serve over warm rice with sliced scallions."
-    ]
-  },
-  {
-    id: "garlic-shrimp-orzo",
-    name: "One-Pan Garlic Shrimp & Spinach Lemon Orzo",
-    cuisine: "Mediterranean",
-    summary: "Plump garlicky shrimp nestled into creamy, lemon-scented orzo cooked directly in broth with wilted baby spinach.",
-    prepMin: 7,
-    cookMin: 15,
-    tags: ["high-protein", "one-pan", "mediterranean"],
-    nutrition: { calories: 485, protein: 34, carbs: 56, fat: 12, fiber: 4, highlight: "1-pan dinner · 34g lean protein" },
-    ingredients: [
-      { name: "Peeled raw shrimp", qty: 12, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Orzo pasta", qty: 1, unit: "cup", aisle: "Dry Goods" },
-      { name: "Baby spinach", qty: 3, unit: "cups", aisle: "Produce" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Low-sodium chicken or veg broth", qty: 2.25, unit: "cups", aisle: "Pantry", pantryId: "broth" },
-      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce", pantryId: "garlic" },
-      { name: "Olive oil", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" },
-      { name: "Red pepper flakes", qty: 0.25, unit: "tsp", aisle: "Pantry", pantryId: "red-pepper-flakes" }
-    ],
-    steps: [
-      "Sauté minced garlic and red pepper flakes in olive oil for 30 seconds, then toast dry orzo for 1 minute.",
-      "Pour in broth, bring to a simmer, cover, and cook 9–10 minutes until orzo is al dente and glossy.",
-      "Nestle seasoned shrimp into the orzo and fold in baby spinach; cover 3 minutes until shrimp turn pink.",
-      "Finish with lemon zest, lemon juice, and black pepper."
-    ]
-  },
-  {
-    id: "sweet-potato-black-bean-tacos",
-    name: "Smoky Black Bean, Sweet Potato & Avocado Tacos",
-    cuisine: "Mexican-Inspired",
-    summary: "Tender spiced sweet potato cubes and hearty black beans folded into warm corn tortillas with creamy avocado and lime.",
-    prepMin: 10,
-    cookMin: 18,
-    tags: ["vegetarian", "one-pan"],
-    nutrition: { calories: 530, protein: 17, carbs: 72, fat: 20, fiber: 16, highlight: "16g fiber · Vitamin A rich" },
-    ingredients: [
-      { name: "Sweet potato", qty: 1, unit: "large", aisle: "Produce" },
-      { name: "Avocado", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Lime", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Corn tortillas", qty: 6, unit: "tortillas", aisle: "Bakery & Dry Goods" },
-      { name: "Fresh cilantro", qty: 0.25, unit: "cup", aisle: "Produce" },
-      { name: "Canned black beans", qty: 1, unit: "can", aisle: "Pantry", pantryId: "canned-black-beans" },
-      { name: "Cumin & smoked paprika", qty: 1.5, unit: "tsp", aisle: "Pantry", pantryId: "cumin-paprika" },
-      { name: "Olive oil", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
-    ],
-    steps: [
-      "Dice sweet potato into small 1/2-inch cubes so they cook quickly.",
-      "Sauté sweet potato in olive oil with cumin, smoked paprika, salt, and 3 tbsp water; cover 10–12 minutes until tender.",
-      "Uncover, stir in rinsed black beans, and cook 3 minutes until heated through and slightly caramelized.",
-      "Warm tortillas briefly in a dry pan or microwave, fill with sweet potato mixture, sliced avocado, cilantro, and lime."
-    ]
-  },
-  {
-    id: "thai-basil-chicken-wraps",
-    name: "Thai Basil Chicken & Crisp Lettuce Wraps",
-    cuisine: "Southeast Asian",
-    summary: "Savory, fragrant ground chicken with bell pepper and fresh basil scooped into chilled butter lettuce cups.",
+    id: "garlic-prawns-bok-choy",
+    name: "15-Minute Garlic Prawns & Baby Bok Choy Stir-Fry",
+    cuisine: "Chinese-Home",
+    summary: "Plump sweet prawns stir-fried with crunchy baby bok choy and shiitake mushrooms in a light garlic-oyster glaze.",
     prepMin: 6,
-    cookMin: 10,
-    tags: ["high-protein", "one-pan", "low-carb"],
-    nutrition: { calories: 390, protein: 36, carbs: 16, fat: 19, fiber: 4, highlight: "Ready in 16m · Light & crisp" },
-    ingredients: [
-      { name: "Ground chicken", qty: 1, unit: "lb", aisle: "Meat & Seafood" },
-      { name: "Butter or romaine lettuce", qty: 1, unit: "head", aisle: "Produce" },
-      { name: "Red bell pepper", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Fresh basil leaves", qty: 0.5, unit: "cup", aisle: "Produce" },
-      { name: "Lime", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Soy sauce / tamari", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "soy-sauce" },
-      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce", pantryId: "garlic" },
-      { name: "Honey or maple syrup", qty: 1, unit: "tsp", aisle: "Pantry", pantryId: "honey" }
-    ],
-    steps: [
-      "Separate and rinse lettuce leaves; finely dice bell pepper.",
-      "Brown ground chicken in a hot skillet for 5–6 minutes, breaking into fine crumbles.",
-      "Add diced bell pepper and minced garlic; stir-fry 2 minutes.",
-      "Stir in soy sauce, honey, and lime juice; kill heat and fold in torn basil leaves until wilted.",
-      "Spoon into crisp lettuce cups and serve immediately."
-    ]
-  },
-  {
-    id: "lemony-tuna-white-bean",
-    name: "Lemony Tuna, White Bean & Herb Mediterranean Bowl",
-    cuisine: "Mediterranean",
-    summary: "Zero cooking required: flaky olive-oil tuna, creamy cannellini beans, crunchy cucumber, and peppery arugula with bright lemon dressing.",
-    prepMin: 10,
-    cookMin: 0,
-    tags: ["high-protein", "no-cook", "mediterranean"],
-    nutrition: { calories: 460, protein: 36, carbs: 34, fat: 19, fiber: 9, highlight: "No stove needed · 10 min" },
-    ingredients: [
-      { name: "Quality canned tuna in olive oil", qty: 2, unit: "cans", aisle: "Pantry" },
-      { name: "Baby arugula", qty: 3, unit: "cups", aisle: "Produce" },
-      { name: "Persian cucumbers", qty: 2, unit: "whole", aisle: "Produce" },
-      { name: "Cherry tomatoes", qty: 1, unit: "cup", aisle: "Produce" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Canned cannellini beans", qty: 1, unit: "can", aisle: "Pantry", pantryId: "canned-white-beans" },
-      { name: "Dijon mustard", qty: 1, unit: "tsp", aisle: "Pantry", pantryId: "dijon" },
-      { name: "Olive oil", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
-    ],
-    steps: [
-      "Whisk lemon juice, Dijon mustard, olive oil, salt, and black pepper in the bottom of a large bowl.",
-      "Add drained cannellini beans, sliced cucumbers, and halved cherry tomatoes; toss gently.",
-      "Fold in baby arugula and flake the tuna over top.",
-      "Finish with extra cracked pepper and optional crusty bread on the side."
-    ]
-  },
-  {
-    id: "honey-mustard-sheet-chicken",
-    name: "Honey-Mustard Sheet-Pan Chicken & Brussels Sprouts",
-    cuisine: "American",
-    summary: "Caramelized boneless chicken thighs, crispy halved Brussels sprouts, and sweet baby potatoes roasted together on one pan.",
-    prepMin: 10,
-    cookMin: 25,
-    tags: ["high-protein", "one-pan"],
-    nutrition: { calories: 540, protein: 39, carbs: 38, fat: 24, fiber: 7, highlight: "Hands-off oven · 39g protein" },
-    ingredients: [
-      { name: "Boneless chicken thighs", qty: 1, unit: "lb", aisle: "Meat & Seafood" },
-      { name: "Brussels sprouts", qty: 12, unit: "oz", aisle: "Produce" },
-      { name: "Baby gold potatoes", qty: 10, unit: "oz", aisle: "Produce" },
-      { name: "Dijon mustard", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "dijon" },
-      { name: "Honey or maple syrup", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "honey" },
-      { name: "Olive oil", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" },
-      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce", pantryId: "garlic" }
-    ],
-    steps: [
-      "Heat oven to 425°F (220°C). Halve Brussels sprouts and quarter baby potatoes so they roast evenly.",
-      "Toss potatoes and sprouts with olive oil, salt, and pepper on a sheet pan.",
-      "Whisk Dijon, honey, and minced garlic; coat chicken thighs and place them on the pan.",
-      "Roast 22–25 minutes until chicken hits 165°F and sprouts are deeply browned at the edges."
-    ]
-  },
-  {
-    id: "spicy-peanut-soba",
-    name: "Peanut-Ginger Soba Noodles with Edamame & Crunch Slaw",
-    cuisine: "Asian-Inspired",
-    summary: "Nutty buckwheat noodles tossed in a silky 2-minute peanut-lime sauce with shelled edamame and crisp cabbage slaw.",
-    prepMin: 8,
     cookMin: 8,
-    tags: ["vegetarian"],
-    nutrition: { calories: 525, protein: 23, carbs: 64, fat: 20, fiber: 9, highlight: "Ready in 16m · 23g plant protein" },
+    tags: ["high-protein", "one-pan", "low-carb"],
+    nutrition: { calories: 350, protein: 34, carbs: 14, fat: 16, fiber: 4, highlight: "Ready in 14m · Light & clean" },
     ingredients: [
-      { name: "Soba (buckwheat) noodles", qty: 6, unit: "oz", aisle: "Dry Goods" },
-      { name: "Shelled edamame (fresh or frozen)", qty: 1.5, unit: "cups", aisle: "Produce" },
-      { name: "Shredded cabbage / coleslaw mix", qty: 2, unit: "cups", aisle: "Produce" },
-      { name: "Lime", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Natural peanut butter", qty: 3, unit: "tbsp", aisle: "Pantry", pantryId: "peanut-butter" },
-      { name: "Soy sauce / tamari", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "soy-sauce" },
-      { name: "Rice or apple cider vinegar", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "rice-vinegar" },
-      { name: "Red pepper flakes", qty: 0.25, unit: "tsp", aisle: "Pantry", pantryId: "red-pepper-flakes" }
+      { name: "Peeled raw prawns", qty: 320, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Baby bok choy (xiao bai cai)", qty: 300, unit: "g", aisle: "Produce" },
+      { name: "Fresh shiitake mushrooms", qty: 100, unit: "g", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Oyster sauce", qty: 1.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1.5, unit: "tbsp", aisle: "Pantry" }
     ],
     steps: [
-      "Boil soba noodles 5–6 minutes, dropping shelled edamame into the pot for the last 2 minutes; reserve 1/4 cup pasta water.",
-      "Meanwhile, whisk peanut butter, soy sauce, vinegar, lime juice, red pepper flakes, and warm pasta water until smooth.",
-      "Drain noodles and edamame, rinse briefly, and toss with the peanut sauce and crisp cabbage slaw.",
-      "Serve warm or chilled with an extra squeeze of lime."
+      "Halve baby bok choy lengthwise and slice mushrooms.",
+      "Stir-fry garlic and prawns in cooking oil over high heat for 2 minutes until pink; remove prawns briefly.",
+      "Toss in mushrooms and bok choy with oyster sauce and 2 tbsp water; cover 2 minutes until crisp-tender.",
+      "Return prawns to the wok, toss 30 seconds, and serve hot."
     ]
   },
   {
-    id: "tuscan-white-bean-skillet",
-    name: "Tuscan Roasted Pepper, Kale & White Bean Skillet",
-    cuisine: "Italian",
-    summary: "Velvety white beans simmered with sweet roasted red peppers, tender baby kale, and garlic — scoop up with warm sourdough.",
-    prepMin: 5,
-    cookMin: 15,
-    tags: ["vegetarian", "one-pan", "mediterranean"],
-    nutrition: { calories: 475, protein: 20, carbs: 62, fat: 15, fiber: 13, highlight: "13g fiber · Hearty & cozy" },
-    ingredients: [
-      { name: "Jarred roasted red peppers", qty: 0.75, unit: "cup", aisle: "Pantry" },
-      { name: "Baby kale or spinach", qty: 3, unit: "cups", aisle: "Produce" },
-      { name: "Crusty sourdough bread", qty: 4, unit: "slices", aisle: "Bakery & Dry Goods" },
-      { name: "Grated Parmesan", qty: 3, unit: "tbsp", aisle: "Dairy & Refrigerated" },
-      { name: "Canned cannellini beans", qty: 2, unit: "cans", aisle: "Pantry", pantryId: "canned-white-beans" },
-      { name: "Low-sodium chicken or veg broth", qty: 0.75, unit: "cup", aisle: "Pantry", pantryId: "broth" },
-      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce", pantryId: "garlic" },
-      { name: "Olive oil", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
-    ],
-    steps: [
-      "Sauté sliced garlic in olive oil for 1 minute, then add sliced roasted red peppers and drained white beans.",
-      "Pour in broth and simmer 8 minutes, mashing a few beans with the back of a spoon to create a creamy sauce.",
-      "Fold in baby kale until bright and wilted (2 minutes) and stir in Parmesan.",
-      "Toast sourdough slices and serve right from the skillet."
-    ]
-  },
-  {
-    id: "shakshuka-chickpeas",
-    name: "Weeknight Chickpea & Spinach Shakshuka",
-    cuisine: "Middle Eastern",
-    summary: "Runny-yolk eggs poached directly in a smoky spiced tomato and chickpea skillet with wilted greens and warm pita.",
+    id: "steamed-tofu-minced-chicken",
+    name: "Steamed Silken Tofu with Savory Minced Chicken",
+    cuisine: "Chinese-Home",
+    summary: "Classic comforting Singapore home dish: silky steamed tofu topped with a warm, aromatic garlic-soy minced chicken gravy.",
     prepMin: 6,
-    cookMin: 18,
-    tags: ["vegetarian", "one-pan", "mediterranean"],
-    nutrition: { calories: 490, protein: 23, carbs: 50, fat: 21, fiber: 10, highlight: "23g protein · 1-pan comfort" },
+    cookMin: 12,
+    tags: ["high-protein", "one-pan", "low-carb"],
+    nutrition: { calories: 410, protein: 37, carbs: 14, fat: 22, fiber: 3, highlight: "37g protein · Gentle & comforting" },
     ingredients: [
-      { name: "Crushed tomatoes (14 oz can)", qty: 1, unit: "can", aisle: "Pantry" },
-      { name: "Baby spinach", qty: 2, unit: "cups", aisle: "Produce" },
-      { name: "Whole-wheat pita bread", qty: 2, unit: "pitas", aisle: "Bakery & Dry Goods" },
-      { name: "Crumbled feta cheese", qty: 2, unit: "oz", aisle: "Dairy & Refrigerated" },
-      { name: "Eggs", qty: 4, unit: "eggs", aisle: "Dairy & Refrigerated", pantryId: "eggs" },
-      { name: "Canned chickpeas", qty: 0.5, unit: "can", aisle: "Pantry", pantryId: "canned-chickpeas" },
-      { name: "Cumin & smoked paprika", qty: 1.5, unit: "tsp", aisle: "Pantry", pantryId: "cumin-paprika" },
-      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce", pantryId: "garlic" }
+      { name: "Silken tofu", qty: 300, unit: "g", aisle: "Dairy & Refrigerated" },
+      { name: "Lean minced chicken (or pork)", qty: 250, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Spring onions", qty: 2, unit: "stalks", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Oyster sauce", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Sesame oil", qty: 1, unit: "tsp", aisle: "Pantry" }
     ],
     steps: [
-      "Bloom minced garlic, cumin, and smoked paprika in a drizzle of olive oil for 45 seconds.",
-      "Add crushed tomatoes and drained chickpeas; simmer 6 minutes until slightly thickened, then stir in spinach.",
-      "Make 4 small wells in the sauce, crack an egg into each, cover, and cook 5–7 minutes until whites set.",
-      "Top with crumbled feta and serve with warm pita for dipping."
+      "Place silken tofu on a heatproof plate and steam (or microwave covered) for 6–7 minutes; pour off excess water.",
+      "Meanwhile, sauté minced garlic and minced chicken in a small pan for 4–5 minutes until browned.",
+      "Add soy sauce, oyster sauce, sesame oil, and 1/3 cup water; simmer 2 minutes.",
+      "Spoon the warm savoury meat sauce over the silken tofu and scatter with chopped spring onions."
+    ]
+  },
+  {
+    id: "oyster-chicken-kailan",
+    name: "Oyster Sauce Chicken & Kai Lan over Jasmine Rice",
+    cuisine: "Zi Char Style",
+    summary: "Better-than-zi-char stir-fried sliced chicken breast and crunchy kai lan greens with garlic over steamed rice.",
+    prepMin: 8,
+    cookMin: 10,
+    tags: ["high-protein", "one-pan"],
+    nutrition: { calories: 505, protein: 40, carbs: 56, fat: 12, fiber: 5, highlight: "40g protein · Classic zi char light" },
+    ingredients: [
+      { name: "Chicken breast (sliced thin)", qty: 350, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Kai lan (Chinese broccoli)", qty: 250, unit: "g", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Jasmine or brown rice", qty: 180, unit: "g", aisle: "Dry Goods" },
+      { name: "Oyster sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Light soy sauce", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1.5, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Cook rice. Separate kai lan stems and leaves and slice stems diagonally.",
+      "Sear sliced chicken in hot oil with garlic for 4 minutes until cooked through.",
+      "Add kai lan stems first for 1 minute, then leaves, oyster sauce, soy sauce, and 2 tbsp water; stir-fry 2 minutes.",
+      "Serve immediately over warm rice."
+    ]
+  },
+  {
+    id: "miso-salmon-spinach-rice",
+    name: "Pan-Seared Miso Salmon with Garlicky Spinach & Rice",
+    cuisine: "Japanese",
+    summary: "Crisp-skinned salmon glazed with savoury-sweet miso alongside wilted baby spinach and warm rice.",
+    prepMin: 6,
+    cookMin: 14,
+    tags: ["high-protein"],
+    nutrition: { calories: 530, protein: 38, carbs: 48, fat: 20, fiber: 5, highlight: "38g protein · Iron & Omega-3" },
+    ingredients: [
+      { name: "Salmon fillets", qty: 300, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Baby spinach (or bayam)", qty: 200, unit: "g", aisle: "Produce" },
+      { name: "White miso paste", qty: 1.5, unit: "tbsp", aisle: "Dairy & Refrigerated" },
+      { name: "Jasmine or brown rice", qty: 180, unit: "g", aisle: "Dry Goods" },
+      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce" },
+      { name: "Honey", qty: 1, unit: "tsp", aisle: "Pantry" },
+      { name: "Sesame oil", qty: 1, unit: "tsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Cook rice. Whisk miso paste, honey, sesame oil, and 1 tbsp water.",
+      "Pan-sear salmon fillets skin-side down for 4 minutes, flip, and cook 3 more minutes.",
+      "Brush miso glaze over salmon in the last minute off the heat so it caramelises gently.",
+      "In the same pan, wilt spinach with minced garlic and a splash of water for 1 minute, then plate with rice."
     ]
   },
   {
     id: "korean-beef-broccoli",
     name: "20-Minute Korean-Style Beef & Broccoli Bowl",
-    cuisine: "Korean-Inspired",
-    summary: "Savory-sweet seared lean ground beef and crisp broccoli florets over rice — faster and cleaner than takeout.",
+    cuisine: "Korean",
+    summary: "Savory-sweet seared lean minced beef and bright steamed broccoli florets over rice — cleaner and faster than delivery.",
     prepMin: 6,
     cookMin: 14,
     tags: ["high-protein", "one-pan"],
-    nutrition: { calories: 535, protein: 35, carbs: 54, fat: 18, fiber: 5, highlight: "Faster than takeout · 35g protein" },
+    nutrition: { calories: 535, protein: 35, carbs: 54, fat: 18, fiber: 5, highlight: "35g protein · Faster than delivery" },
     ingredients: [
-      { name: "90% lean ground beef", qty: 12, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Broccoli florets (bagged)", qty: 10, unit: "oz", aisle: "Produce" },
-      { name: "Fresh ginger root", qty: 1, unit: "tbsp", aisle: "Produce" },
-      { name: "Scallions", qty: 3, unit: "stalks", aisle: "Produce" },
-      { name: "Jasmine or brown rice", qty: 1, unit: "cup", aisle: "Dry Goods", pantryId: "rice" },
-      { name: "Soy sauce / tamari", qty: 3, unit: "tbsp", aisle: "Pantry", pantryId: "soy-sauce" },
-      { name: "Honey or maple syrup", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "honey" },
-      { name: "Toasted sesame oil", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "sesame-oil" }
+      { name: "Lean minced beef", qty: 320, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Broccoli florets", qty: 250, unit: "g", aisle: "Produce" },
+      { name: "Fresh ginger", qty: 1, unit: "tbsp", aisle: "Produce" },
+      { name: "Spring onions", qty: 3, unit: "stalks", aisle: "Produce" },
+      { name: "Jasmine or brown rice", qty: 180, unit: "g", aisle: "Dry Goods" },
+      { name: "Light soy sauce", qty: 2.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Honey", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Sesame oil", qty: 1, unit: "tbsp", aisle: "Pantry" }
     ],
     steps: [
-      "Start rice cooking. Steam or microwave broccoli florets 3 minutes until crisp-tender.",
-      "Brown lean ground beef in a hot skillet for 6 minutes; drain excess fat if needed.",
-      "Add grated ginger, minced garlic, soy sauce, honey, and sesame oil; simmer 2 minutes until glazed.",
-      "Fold in broccoli florets, spoon over rice, and scatter sliced scallions on top."
+      "Cook rice. Steam or microwave broccoli florets 3 minutes until crisp-tender.",
+      "Brown lean minced beef in a hot pan for 6 minutes; drain excess oil if needed.",
+      "Stir in grated ginger, soy sauce, honey, and sesame oil; simmer 2 minutes until glazed.",
+      "Fold in broccoli, spoon over rice, and scatter sliced spring onions on top."
     ]
   },
   {
-    id: "caprese-rotisserie-farro",
-    name: "Caprese Rotisserie Chicken & Farro Harvest Bowl",
-    cuisine: "Italian",
-    summary: "Smart weeknight shortcut: shredded rotisserie chicken, quick-cook farro, sweet tomatoes, mozzarella pearls, and balsamic glaze.",
-    prepMin: 12,
-    cookMin: 0,
-    tags: ["high-protein", "no-cook", "mediterranean"],
-    nutrition: { calories: 520, protein: 38, carbs: 46, fat: 20, fiber: 7, highlight: "No-cook assembly · 38g protein" },
-    ingredients: [
-      { name: "Rotisserie chicken (shredded)", qty: 10, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Pre-cooked farro or grain pouch", qty: 1, unit: "pouch", aisle: "Dry Goods" },
-      { name: "Baby arugula", qty: 3, unit: "cups", aisle: "Produce" },
-      { name: "Cherry tomatoes", qty: 1, unit: "cup", aisle: "Produce" },
-      { name: "Fresh mozzarella pearls", qty: 4, unit: "oz", aisle: "Dairy & Refrigerated" },
-      { name: "Fresh basil leaves", qty: 0.25, unit: "cup", aisle: "Produce" },
-      { name: "Olive oil", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" },
-      { name: "Rice or apple cider vinegar", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "rice-vinegar" }
-    ],
-    steps: [
-      "Warm the pre-cooked farro pouch for 90 seconds (or serve room temp).",
-      "Divide arugula and farro between bowls, then top with shredded rotisserie chicken, halved tomatoes, and mozzarella.",
-      "Scatter torn basil over top and drizzle with olive oil, vinegar, flaky salt, and pepper."
-    ]
-  },
-  {
-    id: "red-lentil-coconut-dal",
-    name: "30-Minute Red Lentil & Spinach Coconut Dal",
-    cuisine: "Indian-Inspired",
-    summary: "Silky, nourishing red lentils simmered in warm curry spices and light coconut milk, finished with fresh spinach and lime.",
+    id: "thai-basil-chicken-wraps",
+    name: "Thai Basil Minced Chicken & Lettuce Wraps",
+    cuisine: "Thai",
+    summary: "Fragrant wok-seared minced chicken with capsicum and sweet basil scooped into chilled crisp lettuce cups.",
     prepMin: 6,
-    cookMin: 22,
-    tags: ["vegetarian", "one-pan"],
-    nutrition: { calories: 480, protein: 22, carbs: 64, fat: 14, fiber: 15, highlight: "15g fiber · Budget & gut-friendly" },
-    ingredients: [
-      { name: "Split red lentils", qty: 1, unit: "cup", aisle: "Dry Goods" },
-      { name: "Light coconut milk (can)", qty: 1, unit: "can", aisle: "Pantry" },
-      { name: "Curry powder", qty: 2, unit: "tsp", aisle: "Pantry" },
-      { name: "Baby spinach", qty: 3, unit: "cups", aisle: "Produce" },
-      { name: "Lime", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Low-sodium chicken or veg broth", qty: 2, unit: "cups", aisle: "Pantry", pantryId: "broth" },
-      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce", pantryId: "garlic" },
-      { name: "Olive oil", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
-    ],
-    steps: [
-      "Warm olive oil in a saucepan; sauté minced garlic and curry powder for 45 seconds until fragrant.",
-      "Stir in rinsed red lentils, broth, and coconut milk; bring to a gentle boil, then simmer uncovered 18 minutes until creamy.",
-      "Fold in baby spinach until wilted (1 minute) and season with salt and fresh lime juice.",
-      "Serve as-is in deep bowls or over leftover rice."
-    ]
-  },
-  {
-    id: "miso-cod-spinach",
-    name: "Miso-Glazed Cod with Garlicky Greens & Rice",
-    cuisine: "Japanese-Inspired",
-    summary: "Delicate white fish broiled with a savory-sweet white miso glaze in 10 minutes, paired with tender greens and fluffy rice.",
-    prepMin: 7,
-    cookMin: 12,
-    tags: ["high-protein"],
-    nutrition: { calories: 445, protein: 35, carbs: 50, fat: 10, fiber: 4, highlight: "Light & savory · 35g lean protein" },
-    ingredients: [
-      { name: "Cod or halibut fillets", qty: 12, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "White miso paste", qty: 2, unit: "tbsp", aisle: "Dairy & Refrigerated" },
-      { name: "Baby spinach or baby bok choy", qty: 4, unit: "cups", aisle: "Produce" },
-      { name: "Scallions", qty: 2, unit: "stalks", aisle: "Produce" },
-      { name: "Jasmine or brown rice", qty: 1, unit: "cup", aisle: "Dry Goods", pantryId: "rice" },
-      { name: "Honey or maple syrup", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "honey" },
-      { name: "Rice or apple cider vinegar", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "rice-vinegar" },
-      { name: "Toasted sesame oil", qty: 1, unit: "tsp", aisle: "Pantry", pantryId: "sesame-oil" }
-    ],
-    steps: [
-      "Heat broiler (or oven to 450°F) and line a small baking pan with foil. Start rice.",
-      "Whisk miso paste, honey, rice vinegar, and sesame oil; brush generously over cod fillets.",
-      "Broil 8–10 minutes until glaze bubbles and caramelizes and cod flakes effortlessly.",
-      "Quickly sauté greens with a splash of water and garlic, then plate alongside rice and cod."
-    ]
-  },
-  {
-    id: "crispy-halloumi-sheetpan",
-    name: "Crispy Halloumi, Roasted Tomato & Chickpea Pan",
-    cuisine: "Mediterranean",
-    summary: "Squeaky golden halloumi cheese roasted alongside jammy tomatoes, zucchini, and spiced chickpeas — bold flavor, zero fuss.",
-    prepMin: 8,
-    cookMin: 20,
-    tags: ["vegetarian", "one-pan", "low-carb", "mediterranean"],
-    nutrition: { calories: 530, protein: 27, carbs: 26, fat: 34, fiber: 8, highlight: "27g vegetarian protein · 1 pan" },
-    ingredients: [
-      { name: "Halloumi cheese (sliced)", qty: 8, unit: "oz", aisle: "Dairy & Refrigerated" },
-      { name: "Cherry tomatoes", qty: 1.5, unit: "cups", aisle: "Produce" },
-      { name: "Zucchini", qty: 1, unit: "medium", aisle: "Produce" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Canned chickpeas", qty: 1, unit: "can", aisle: "Pantry", pantryId: "canned-chickpeas" },
-      { name: "Cumin & smoked paprika", qty: 1, unit: "tsp", aisle: "Pantry", pantryId: "cumin-paprika" },
-      { name: "Olive oil", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
-    ],
-    steps: [
-      "Heat oven to 425°F (220°C). Slice zucchini and halloumi into 1/2-inch pieces.",
-      "Toss zucchini, tomatoes, and dried chickpeas on a sheet pan with olive oil, cumin, paprika, and salt.",
-      "Roast 10 minutes, then tuck halloumi slices on top and roast 10 more minutes until golden.",
-      "Squeeze fresh lemon over the pan and serve straight onto plates."
-    ]
-  },
-  {
-    id: "turkey-taco-skillet",
-    name: "One-Skillet Turkey Taco & Bell Pepper Bowl",
-    cuisine: "Mexican-Inspired",
-    summary: "Zesty spiced turkey, sweet bell peppers, corn, and black beans simmered together — top with avocado and Greek yogurt.",
-    prepMin: 8,
-    cookMin: 16,
-    tags: ["high-protein", "one-pan"],
-    nutrition: { calories: 490, protein: 39, carbs: 36, fat: 20, fiber: 11, highlight: "39g protein · 11g fiber" },
-    ingredients: [
-      { name: "Lean ground turkey", qty: 1, unit: "lb", aisle: "Meat & Seafood" },
-      { name: "Bell peppers (any color)", qty: 2, unit: "whole", aisle: "Produce" },
-      { name: "Avocado", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Salsa (jarred or fresh)", qty: 0.75, unit: "cup", aisle: "Produce" },
-      { name: "Lime", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Canned black beans", qty: 1, unit: "can", aisle: "Pantry", pantryId: "canned-black-beans" },
-      { name: "Cumin & smoked paprika", qty: 2, unit: "tsp", aisle: "Pantry", pantryId: "cumin-paprika" }
-    ],
-    steps: [
-      "Dice bell peppers. Brown ground turkey in a large skillet with cumin, paprika, and salt for 6 minutes.",
-      "Add bell peppers and cook 4 minutes until tender-crisp.",
-      "Stir in drained black beans and salsa; simmer 4 minutes until saucy and fragrant.",
-      "Spoon into bowls and top with diced avocado and a squeeze of lime."
-    ]
-  },
-  {
-    id: "teriyaki-salmon-cucumber",
-    name: "Pan-Seared Teriyaki Salmon & Cucumber Avocado Bowl",
-    cuisine: "Japanese-Inspired",
-    summary: "Crisp-skinned salmon glazed in 3-ingredient homemade teriyaki over rice with cool cucumber, creamy avocado, and sesame.",
-    prepMin: 8,
-    cookMin: 12,
-    tags: ["high-protein"],
-    nutrition: { calories: 580, protein: 38, carbs: 50, fat: 25, fiber: 7, highlight: "Healthy fats · 38g protein" },
-    ingredients: [
-      { name: "Salmon fillets", qty: 12, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Persian cucumbers", qty: 2, unit: "whole", aisle: "Produce" },
-      { name: "Avocado", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Jasmine or brown rice", qty: 1, unit: "cup", aisle: "Dry Goods", pantryId: "rice" },
-      { name: "Soy sauce / tamari", qty: 2.5, unit: "tbsp", aisle: "Pantry", pantryId: "soy-sauce" },
-      { name: "Honey or maple syrup", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "honey" },
-      { name: "Rice or apple cider vinegar", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "rice-vinegar" }
-    ],
-    steps: [
-      "Cook rice. Slice cucumbers thinly and cube avocado.",
-      "Sear seasoned salmon fillets in a hot pan for 4 minutes per side.",
-      "Pour whisked soy sauce, honey, and vinegar into the pan during the last 90 seconds, spooning the bubbling glaze over the salmon.",
-      "Serve salmon over warm rice with cool cucumbers and avocado."
-    ]
-  },
-  {
-    id: "sausage-kale-tortellini",
-    name: "Chicken Sausage, Kale & White Bean Tortellini Soup",
-    cuisine: "Italian",
-    summary: "A 20-minute restorative weeknight soup packed with savory chicken sausage, tender cheese tortellini, beans, and greens.",
-    prepMin: 5,
-    cookMin: 15,
-    tags: ["high-protein", "one-pan"],
-    nutrition: { calories: 525, protein: 30, carbs: 56, fat: 18, fiber: 9, highlight: "Cozy 20m pot · 30g protein" },
-    ingredients: [
-      { name: "Pre-cooked Italian chicken sausage", qty: 12, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Refrigerated cheese tortellini", qty: 9, unit: "oz", aisle: "Dairy & Refrigerated" },
-      { name: "Baby kale or spinach", qty: 3, unit: "cups", aisle: "Produce" },
-      { name: "Low-sodium chicken or veg broth", qty: 4, unit: "cups", aisle: "Pantry", pantryId: "broth" },
-      { name: "Canned cannellini beans", qty: 1, unit: "can", aisle: "Pantry", pantryId: "canned-white-beans" },
-      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce", pantryId: "garlic" },
-      { name: "Olive oil", qty: 1, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
-    ],
-    steps: [
-      "Slice chicken sausage into coins and brown in a soup pot with olive oil for 4 minutes.",
-      "Add minced garlic, broth, and rinsed white beans; bring to a rolling simmer.",
-      "Drop in refrigerated tortellini and cook 4 minutes until tender.",
-      "Stir in baby kale until bright green and serve piping hot."
-    ]
-  },
-  {
-    id: "steak-arugula-farro",
-    name: "Seared Skirt Steak & Lemon-Herb Arugula Salad",
-    cuisine: "Bistro",
-    summary: "High-heat seared steak sliced thin over peppery arugula, shaved Parmesan, cherry tomatoes, and quick farro.",
-    prepMin: 8,
-    cookMin: 12,
-    tags: ["high-protein", "low-carb"],
-    nutrition: { calories: 515, protein: 41, carbs: 18, fat: 30, fiber: 5, highlight: "Iron-rich · 41g protein" },
-    ingredients: [
-      { name: "Skirt or flank steak", qty: 12, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Baby arugula", qty: 4, unit: "cups", aisle: "Produce" },
-      { name: "Cherry tomatoes", qty: 1, unit: "cup", aisle: "Produce" },
-      { name: "Shaved Parmesan", qty: 2, unit: "oz", aisle: "Dairy & Refrigerated" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Olive oil", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" },
-      { name: "Dijon mustard", qty: 1, unit: "tsp", aisle: "Pantry", pantryId: "dijon" }
-    ],
-    steps: [
-      "Pat steak dry and season generously with salt and pepper.",
-      "Sear in a blazing-hot cast iron or heavy skillet 3–4 minutes per side for medium-rare; rest 5 minutes.",
-      "Toss arugula and halved tomatoes with lemon juice, Dijon, and olive oil.",
-      "Slice steak thinly against the grain, arrange over salad, and finish with shaved Parmesan."
-    ]
-  },
-  {
-    id: "garlic-chicken-asparagus",
-    name: "Garlic-Lemon Chicken & Asparagus Skillet",
-    cuisine: "American",
-    summary: "Tender pan-seared chicken cutlets and bright spring asparagus coated in a light garlic-lemon pan sauce.",
-    prepMin: 7,
-    cookMin: 15,
+    cookMin: 10,
     tags: ["high-protein", "one-pan", "low-carb"],
-    nutrition: { calories: 430, protein: 44, carbs: 11, fat: 22, fiber: 4, highlight: "44g protein · Crisp & bright" },
+    nutrition: { calories: 390, protein: 36, carbs: 15, fat: 19, fiber: 4, highlight: "Ready in 16m · Light & punchy" },
     ingredients: [
-      { name: "Thin-sliced chicken cutlets", qty: 1, unit: "lb", aisle: "Meat & Seafood" },
-      { name: "Fresh asparagus", qty: 1, unit: "bunch", aisle: "Produce" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Low-sodium chicken or veg broth", qty: 0.5, unit: "cup", aisle: "Pantry", pantryId: "broth" },
-      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce", pantryId: "garlic" },
-      { name: "Olive oil", qty: 2, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" }
+      { name: "Lean minced chicken", qty: 350, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Butter or romaine lettuce", qty: 1, unit: "head", aisle: "Produce" },
+      { name: "Red capsicum", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Fresh Thai basil", qty: 1, unit: "bunch", aisle: "Produce" },
+      { name: "Lime", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Honey", qty: 1, unit: "tsp", aisle: "Pantry" }
     ],
     steps: [
-      "Snap tough ends off asparagus and cut into 2-inch spears.",
-      "Sear seasoned chicken cutlets in olive oil for 4 minutes per side until golden; transfer to a plate.",
-      "In the same pan, sauté asparagus and minced garlic 3 minutes until bright green.",
-      "Splash in broth and lemon juice, scrape up browned bits, and return chicken to warm through 1 minute."
+      "Rinse and pat dry lettuce cups; finely dice capsicum.",
+      "Brown minced chicken in a hot skillet for 5 minutes until crumbly.",
+      "Add capsicum and minced garlic; stir-fry 2 minutes.",
+      "Stir in soy sauce, honey, and lime juice; turn off heat, fold in basil leaves, and scoop into lettuce cups."
     ]
   },
   {
-    id: "green-goddess-salmon-salad",
-    name: "Green Goddess Smoked Salmon & Quinoa Crunch Salad",
-    cuisine: "Californian",
-    summary: "Zero-cook powerhouse: silky hot-smoked salmon, avocado, cucumber, snap peas, and herbs over crisp greens and quinoa.",
-    prepMin: 12,
+    id: "peanut-soba-edamame",
+    name: "Sesame-Peanut Soba Noodles with Edamame & Crunch Slaw",
+    cuisine: "Japanese-Fusion",
+    summary: "Nutty chilled or warm buckwheat soba noodles in a 2-minute peanut-soy dressing with edamame and shredded cabbage.",
+    prepMin: 7,
+    cookMin: 7,
+    tags: ["vegetarian"],
+    nutrition: { calories: 515, protein: 23, carbs: 62, fat: 19, fiber: 9, highlight: "Ready in 14m · 23g plant protein" },
+    ingredients: [
+      { name: "Soba noodles", qty: 180, unit: "g", aisle: "Dry Goods" },
+      { name: "Shelled edamame", qty: 150, unit: "g", aisle: "Produce" },
+      { name: "Shredded cabbage & carrot mix", qty: 180, unit: "g", aisle: "Produce" },
+      { name: "Lime", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Peanut butter", qty: 2.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Rice vinegar", qty: 1, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Boil soba noodles 5–6 minutes, adding edamame for the final 2 minutes; reserve 4 tbsp noodle water.",
+      "Whisk peanut butter, soy sauce, rice vinegar, lime juice, and warm noodle water into a silky sauce.",
+      "Drain and rinse soba and edamame, then toss with the sauce and crisp cabbage slaw."
+    ]
+  },
+  {
+    id: "chicken-mushroom-udon-soup",
+    name: "One-Pot Chicken, Shiitake & Chye Sim Udon Soup",
+    cuisine: "Japanese-Local",
+    summary: "A restorative 18-minute noodle bowl packed with tender chicken slices, chewy udon, shiitake mushrooms, and leafy chye sim.",
+    prepMin: 6,
+    cookMin: 12,
+    tags: ["high-protein", "one-pan"],
+    nutrition: { calories: 475, protein: 35, carbs: 60, fat: 9, fiber: 5, highlight: "1-pot 18m · Light & nourishing" },
+    ingredients: [
+      { name: "Chicken breast (sliced)", qty: 300, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Fresh udon noodles", qty: 2, unit: "packs", aisle: "Dairy & Refrigerated" },
+      { name: "Chye sim (or baby bok choy)", qty: 200, unit: "g", aisle: "Produce" },
+      { name: "Fresh shiitake mushrooms", qty: 100, unit: "g", aisle: "Produce" },
+      { name: "Low-sodium chicken stock", qty: 800, unit: "ml", aisle: "Pantry" },
+      { name: "Light soy sauce", qty: 1.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Fresh ginger", qty: 1, unit: "tbsp", aisle: "Produce" }
+    ],
+    steps: [
+      "Bring chicken stock, sliced ginger, soy sauce, and sliced shiitake mushrooms to a gentle simmer.",
+      "Add sliced chicken and simmer 4–5 minutes until cooked through.",
+      "Drop in fresh udon noodles and chopped chye sim; cook 2 minutes until noodles loosen and greens are bright.",
+      "Serve piping hot with a dash of sesame oil or white pepper."
+    ]
+  },
+  {
+    id: "teriyaki-salmon-avocado-bowl",
+    name: "Teriyaki Salmon, Cucumber & Avocado Rice Bowl",
+    cuisine: "Japanese",
+    summary: "Pan-seared salmon in a glossy 3-ingredient teriyaki glaze served over rice with cool Japanese cucumber and creamy avocado.",
+    prepMin: 8,
+    cookMin: 12,
+    tags: ["high-protein"],
+    nutrition: { calories: 565, protein: 37, carbs: 49, fat: 24, fiber: 7, highlight: "37g protein · Healthy fats" },
+    ingredients: [
+      { name: "Salmon fillets", qty: 300, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Japanese cucumber", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Avocado", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Jasmine or brown rice", qty: 180, unit: "g", aisle: "Dry Goods" },
+      { name: "Light soy sauce", qty: 2, unit: "tbsp", aisle: "Pantry" },
+      { name: "Honey", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Rice vinegar", qty: 1, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Cook rice. Thinly slice Japanese cucumber and cube avocado.",
+      "Pan-sear salmon fillets 3–4 minutes per side until crisp and golden.",
+      "Pour mixed soy sauce, honey, and vinegar into the pan for the final minute, spooning the bubbling glaze over the salmon.",
+      "Serve over rice alongside cool cucumber and avocado."
+    ]
+  },
+  {
+    id: "nocook-sesame-chicken-soba-salad",
+    name: "No-Cook Roast Chicken, Cucumber & Sesame Salad",
+    cuisine: "Asian-Home",
+    summary: "Supermarket shortcut for exhausted nights: shredded roast chicken breast, crunchy cucumber, cherry tomatoes, and sesame dressing over greens.",
+    prepMin: 10,
+    cookMin: 0,
+    tags: ["high-protein", "no-cook", "low-carb"],
+    nutrition: { calories: 430, protein: 38, carbs: 16, fat: 23, fiber: 5, highlight: "Zero cooking · Ready in 10m" },
+    ingredients: [
+      { name: "Ready-to-eat roast chicken breast", qty: 280, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Mixed salad greens", qty: 120, unit: "g", aisle: "Produce" },
+      { name: "Japanese cucumber", qty: 1, unit: "whole", aisle: "Produce" },
+      { name: "Cherry tomatoes", qty: 150, unit: "g", aisle: "Produce" },
+      { name: "Roasted sesame dressing", qty: 3, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Shred or slice the ready-to-eat chicken breast; slice cucumber and halve cherry tomatoes.",
+      "Arrange salad greens in two bowls and top with chicken, cucumber, and tomatoes.",
+      "Drizzle with roasted sesame dressing and toss just before eating."
+    ]
+  },
+  {
+    id: "nocook-tuna-edamame-avocado-bowl",
+    name: "No-Cook Tuna, Edamame & Avocado Poke-Style Bowl",
+    cuisine: "Japanese-Fusion",
+    summary: "Zero-stove protein bowl: flaky canned tuna, shelled edamame, avocado, and crunchy cucumber over warm instant rice with soy-sesame drizzle.",
+    prepMin: 10,
     cookMin: 0,
     tags: ["high-protein", "no-cook"],
-    nutrition: { calories: 505, protein: 32, carbs: 36, fat: 26, fiber: 9, highlight: "No cooking · Omega-3 & fiber" },
+    nutrition: { calories: 490, protein: 35, carbs: 46, fat: 18, fiber: 8, highlight: "No stove needed · 10 min" },
     ingredients: [
-      { name: "Hot-smoked salmon (or baked salmon)", qty: 8, unit: "oz", aisle: "Meat & Seafood" },
-      { name: "Mixed salad greens", qty: 4, unit: "cups", aisle: "Produce" },
+      { name: "Canned tuna chunks (in water or olive oil)", qty: 2, unit: "cans", aisle: "Pantry" },
+      { name: "Microwaveable rice pack", qty: 2, unit: "packs", aisle: "Dry Goods" },
+      { name: "Shelled edamame (ready-to-eat)", qty: 120, unit: "g", aisle: "Produce" },
       { name: "Avocado", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Sugar snap peas", qty: 1, unit: "cup", aisle: "Produce" },
-      { name: "Pre-cooked quinoa pouch", qty: 1, unit: "pouch", aisle: "Dry Goods" },
-      { name: "Lemon", qty: 1, unit: "whole", aisle: "Produce" },
-      { name: "Olive oil", qty: 1.5, unit: "tbsp", aisle: "Pantry", pantryId: "olive-oil" },
-      { name: "Dijon mustard", qty: 1, unit: "tsp", aisle: "Pantry", pantryId: "dijon" }
+      { name: "Japanese cucumber", qty: 0.5, unit: "whole", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 1.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Sesame oil", qty: 1, unit: "tsp", aisle: "Pantry" }
     ],
     steps: [
-      "Slice snap peas on a diagonal and dice avocado.",
-      "Whisk lemon juice, Dijon, olive oil, salt, and pepper into a quick bright dressing.",
-      "Toss greens, quinoa, snap peas, and avocado with dressing, then flake smoked salmon over top."
+      "Warm the microwaveable rice packs for 90 seconds and divide into two bowls.",
+      "Drain canned tuna and dice avocado and cucumber.",
+      "Arrange tuna, edamame, avocado, and cucumber over the rice and drizzle with light soy sauce and sesame oil."
+    ]
+  },
+  {
+    id: "tomato-egg-spinach-fried-rice",
+    name: "Tomato, Egg & Baby Spinach Fried Brown Rice",
+    cuisine: "Chinese-Home",
+    summary: "Wholesome twist on comfort classic: fluffy scrambled eggs, juicy tomatoes, and wilted spinach tossed with garlicky brown rice.",
+    prepMin: 6,
+    cookMin: 10,
+    tags: ["vegetarian", "one-pan"],
+    nutrition: { calories: 470, protein: 20, carbs: 58, fat: 17, fiber: 7, highlight: "1-pan 16m · Everyday staples" },
+    ingredients: [
+      { name: "Eggs", qty: 4, unit: "whole", aisle: "Dairy & Refrigerated" },
+      { name: "Tomatoes (wedged)", qty: 2, unit: "medium", aisle: "Produce" },
+      { name: "Baby spinach", qty: 120, unit: "g", aisle: "Produce" },
+      { name: "Cooked brown or jasmine rice", qty: 350, unit: "g", aisle: "Dry Goods" },
+      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce" },
+      { name: "Light soy sauce", qty: 1.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1.5, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Scramble beaten eggs softly in a hot wok with half the oil; scoop out onto a plate.",
+      "Sauté minced garlic and wedged tomatoes 2 minutes until slightly juicy.",
+      "Toss in cooked rice, light soy sauce, and baby spinach; stir-fry 3 minutes until hot and wilted.",
+      "Fold the fluffy eggs back in and serve immediately."
+    ]
+  },
+  {
+    id: "tofu-shiitake-bok-choy",
+    name: "Braised Firm Tofu, Shiitake & Baby Bok Choy",
+    cuisine: "Chinese-Home",
+    summary: "Golden pan-seared tau kwa tofu simmered briefly with meaty shiitake mushrooms and tender bok choy in a light soy-oyster glaze.",
+    prepMin: 7,
+    cookMin: 11,
+    tags: ["vegetarian", "one-pan", "low-carb"],
+    nutrition: { calories: 380, protein: 24, carbs: 18, fat: 22, fiber: 6, highlight: "24g plant protein · 1-wok meal" },
+    ingredients: [
+      { name: "Firm tofu (tau kwa)", qty: 350, unit: "g", aisle: "Dairy & Refrigerated" },
+      { name: "Baby bok choy", qty: 250, unit: "g", aisle: "Produce" },
+      { name: "Fresh shiitake mushrooms", qty: 120, unit: "g", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 2, unit: "cloves", aisle: "Produce" },
+      { name: "Vegetarian oyster sauce", qty: 1.5, unit: "tbsp", aisle: "Pantry" },
+      { name: "Light soy sauce", qty: 1, unit: "tbsp", aisle: "Pantry" },
+      { name: "Cooking oil", qty: 1.5, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Slice tofu into thick rectangles and sear in a nonstick skillet with oil for 3 minutes per side until golden.",
+      "Add minced garlic and sliced mushrooms; stir-fry 2 minutes.",
+      "Toss in baby bok choy, vegetarian oyster sauce, light soy sauce, and 3 tbsp water; cover 2 minutes until glossy and tender."
+    ]
+  },
+  {
+    id: "lemon-garlic-chicken-broccoli",
+    name: "Simple Lemon-Garlic Pan-Seared Chicken & Broccoli",
+    cuisine: "Western-Local",
+    summary: "Juicy pan-seared chicken breast strips and crisp broccoli florets finished with a bright garlic-lemon pan sauce.",
+    prepMin: 7,
+    cookMin: 13,
+    tags: ["high-protein", "one-pan", "low-carb"],
+    nutrition: { calories: 420, protein: 44, carbs: 12, fat: 21, fiber: 5, highlight: "44g protein · Simple & bright" },
+    ingredients: [
+      { name: "Chicken breast (sliced)", qty: 380, unit: "g", aisle: "Meat & Seafood" },
+      { name: "Broccoli florets", qty: 250, unit: "g", aisle: "Produce" },
+      { name: "Garlic cloves", qty: 3, unit: "cloves", aisle: "Produce" },
+      { name: "Lemon", qty: 0.5, unit: "whole", aisle: "Produce" },
+      { name: "Low-sodium chicken stock", qty: 100, unit: "ml", aisle: "Pantry" },
+      { name: "Olive or cooking oil", qty: 1.5, unit: "tbsp", aisle: "Pantry" }
+    ],
+    steps: [
+      "Season chicken slices with salt and black pepper and sear in oil for 4–5 minutes until golden; set aside.",
+      "In the same pan, toss broccoli with minced garlic and chicken stock; cover 3 minutes until bright green.",
+      "Return chicken to the pan, squeeze fresh lemon juice over top, and toss 1 minute to coat."
     ]
   }
 ];

@@ -59,7 +59,12 @@ const RESPONSE_SCHEMA = {
 
 function buildPrompt({ maxTime, tag, servings, pantryItems, pantryOnly, recentTitles, count }) {
   const stocked = (pantryItems || []).filter((p) => p.stocked).map((p) => (p.qty ? `${p.name} (${p.qty})` : p.name));
-  const styleRule = tag && tag !== "all" ? `Every dish MUST fit the style/diet: "${tag}".` : "Mix varied global weeknight cuisines.";
+  const styleRule =
+    tag === "air-fry"
+      ? 'STRICT AIR-FRY ONLY MODE: Every dish MUST be cooked exclusively in an air fryer (no stove/wok/oven steps). Include exact temperature in °C (e.g., 190°C) and minutes.'
+      : tag && tag !== "all"
+        ? `Every dish MUST fit the style/diet: "${tag}".`
+        : "Focus on approachable Singapore weeknight home cooking (Chinese-home, Japanese, Korean, Thai, local fusion, or simple Western).";
   const avoidRule = recentTitles?.length
     ? `Do NOT repeat or closely duplicate any of these recently suggested dishes: ${recentTitles.slice(-25).join("; ")}.`
     : "";
@@ -71,20 +76,22 @@ function buildPrompt({ maxTime, tag, servings, pantryItems, pantryOnly, recentTi
 - Match the ingredient names closely to the user's pantry names so the app recognizes them as stocked at home.
 - Stocked home pantry: ${stocked.join(", ") || "(empty)"}.`
     : stocked.length > 0
-      ? `The user currently has these items stocked at home: ${stocked.join(", ")}. Prefer simple, widely available grocery ingredients (5–9 total ingredients per dish) and reuse their stocked items naturally where it makes sense.`
-      : "Use 5–9 simple, everyday grocery store ingredients per dish (no obscure specialty items).";
+      ? `The user currently has these items stocked at home: ${stocked.join(", ")}. Prefer simple, everyday Singapore supermarket ingredients (NTUC FairPrice, Cold Storage, Sheng Siong — 5–9 total ingredients per dish) and reuse their stocked items naturally.`
+      : "Use 5–9 simple, everyday ingredients easily found at Singapore supermarkets (NTUC FairPrice, Cold Storage, Sheng Siong).";
 
-  return `Generate ${count} distinct, genuinely delicious, nutritious weeknight dinner recipe${count > 1 ? "s" : ""} for someone coming home after a busy workday.
+  return `Generate ${count} distinct, delicious, nutritious weeknight dinner recipe${count > 1 ? "s" : ""} for someone in Singapore coming home after a busy workday.
 
 Hard constraints:
 - Total time (prepMin + cookMin) MUST be <= ${maxTime} minutes.
-- Balanced nutrition: prioritize lean/plant protein, vegetables, fiber, and smart carbs/healthy fats.
-- Calibrate ALL ingredient quantities for 2 servings (the client scales dynamically for ${servings} servings). Use clean numbers (e.g. 0.5, 1, 2, 12) and standard units.
+- NO Mediterranean dishes and NO exotic or hard-to-find ingredients (avoid feta, halloumi, farro, harissa, tahini, couscous, orzo, capers, artichokes, ricotta, chorizo).
+- Use metric units (g, ml, tbsp, tsp, whole, stalks, packs, cans, cloves) and °C for temperatures.
+- Balanced nutrition: prioritize lean/plant protein, everyday vegetables (broccoli, chye sim, kai lan, baby bok choy, French beans, spinach, mushrooms, capsicum, cucumber, tomatoes), fiber, and smart carbs.
+- Calibrate ALL ingredient quantities for 2 servings (the client scales dynamically for ${servings} servings).
 - Keep instructions crisp and practical: 3–5 clear steps max.
 - ${styleRule}
 - ${pantryRule}
 - ${avoidRule}
-- Allowed tags: "high-protein", "vegetarian", "one-pan", "no-cook", "low-carb", "mediterranean".`;
+- Allowed tags: "air-fry", "high-protein", "vegetarian", "one-pan", "no-cook", "low-carb".`;
 }
 
 async function generateWithGemini(apiKey, params) {

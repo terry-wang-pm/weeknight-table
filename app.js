@@ -120,7 +120,7 @@ function loadState() {
       return {
         tab: "discover",
         maxTime: parsed.maxTime || 45,
-        tag: parsed.tag || "all",
+        tag: parsed.tag && parsed.tag !== "mediterranean" ? parsed.tag : "all",
         pantryOnly: Boolean(parsed.pantryOnly),
         servings: parsed.servings || 2,
         viewMode: parsed.viewMode || "spotlight",
@@ -238,7 +238,7 @@ function buildCompactCloudPayload() {
 function applyCloudStateOnly(payload) {
   if (!payload || typeof payload !== "object") return;
   if (typeof payload.t === "number") state.maxTime = payload.t;
-  if (typeof payload.g === "string") state.tag = payload.g;
+  if (typeof payload.g === "string") state.tag = payload.g === "mediterranean" ? "all" : payload.g;
   if (payload.po !== undefined) state.pantryOnly = Boolean(payload.po);
   if (typeof payload.s === "number") state.servings = payload.s;
   if (payload.v === "spotlight" || payload.v === "trio") state.viewMode = payload.v;
@@ -885,22 +885,33 @@ function renderSpotlightMeal(meal) {
     ? `<a href="${escapeHtml(meal.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="highlight-chip" style="text-decoration:none">${escapeHtml(meal.sourceName || "Original Recipe")} ↗</a>`
     : "";
 
+  const isAirFry = Array.isArray(meal.tags) && meal.tags.includes("air-fry");
+  const photoHtml = meal.imageUrl
+    ? `<div class="meal-source-photo-wrap" data-photo-wrap>
+         <img src="${escapeHtml(meal.imageUrl)}" alt="${escapeHtml(meal.name)}" class="meal-source-photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('[data-photo-wrap]')?.remove()" />
+       </div>`
+    : "";
+
   return `
     <article class="panel meal-card animate-meal">
       <div class="meal-hero">
         <div class="meal-hero-top">
-          <div>
-            <div class="meal-meta">
-              <span class="time-chip">${total} min total</span>
-              <span>${meal.prepMin}m prep · ${meal.cookMin === 0 ? "No cooking" : meal.cookMin + "m cook"}</span>
-              <span>·</span>
-              <span>${escapeHtml(meal.cuisine)}</span>
-              ${meal.isGenerated ? `<span class="highlight-chip">AI Generated</span>` : ""}
-              ${sourceLinkHtml}
-              ${buy.length === 0 ? `<span class="highlight-chip">100% In Pantry</span>` : ""}
+          <div class="meal-hero-media">
+            ${photoHtml}
+            <div style="min-width:0;flex:1">
+              <div class="meal-meta">
+                <span class="time-chip">${total} min total</span>
+                <span>${meal.prepMin}m prep · ${meal.cookMin === 0 ? "No cooking" : meal.cookMin + "m cook"}</span>
+                <span>·</span>
+                <span>${escapeHtml(meal.cuisine)}</span>
+                ${isAirFry ? `<span class="time-chip">Air-Fry Only</span>` : ""}
+                ${meal.isGenerated ? `<span class="highlight-chip">AI Generated</span>` : ""}
+                ${sourceLinkHtml}
+                ${buy.length === 0 ? `<span class="highlight-chip">100% In Pantry</span>` : ""}
+              </div>
+              <h2 class="meal-title">${escapeHtml(meal.name)}</h2>
+              <p class="meal-summary">${escapeHtml(meal.summary)}</p>
             </div>
-            <h2 class="meal-title">${escapeHtml(meal.name)}</h2>
-            <p class="meal-summary">${escapeHtml(meal.summary)}</p>
           </div>
           <div class="btn-group">
             <button data-action="toggle-plan" data-id="${escapeHtml(meal.id)}" class="btn ${isPlanned ? "btn-success-soft" : "btn-accent"}">
@@ -1016,9 +1027,15 @@ function renderTrioMeals() {
           const { buy } = splitMealIngredients(meal);
           const isPlanned = state.plannedMealIds.includes(meal.id);
           const isSaved = state.savedMealIds.includes(meal.id);
+          const trioPhotoHtml = meal.imageUrl
+            ? `<div class="trio-photo-wrap" data-photo-wrap>
+                 <img src="${escapeHtml(meal.imageUrl)}" alt="${escapeHtml(meal.name)}" class="meal-source-photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('[data-photo-wrap]')?.remove()" />
+               </div>`
+            : "";
           return `
-            <article class="panel trio-card">
+            <article class="panel trio-card" style="overflow:hidden">
               <div>
+                ${trioPhotoHtml}
                 <div class="meal-meta" style="justify-content:space-between">
                   <span class="time-chip">${meal.prepMin + meal.cookMin}m</span>
                   <span>${escapeHtml(meal.cuisine)}</span>
@@ -1353,14 +1370,22 @@ function renderSavedView() {
       if (!m) return "";
       const { buy } = splitMealIngredients(m);
       const isPlanned = state.plannedMealIds.includes(m.id);
+      const savedPhotoHtml = m.imageUrl
+        ? `<div class="saved-photo-wrap" data-photo-wrap>
+             <img src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" class="meal-source-photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('[data-photo-wrap]')?.remove()" />
+           </div>`
+        : "";
       return `
         <div class="saved-card">
-          <div>
-            <div class="meal-meta" style="justify-content:space-between">
-              <span>${m.prepMin + m.cookMin}m · ${escapeHtml(m.cuisine)}</span>
-              <span>${m.nutrition.protein}g protein · ${buy.length === 0 ? "All in pantry" : `${buy.length} to grab`}</span>
+          <div style="display:flex;align-items:flex-start;gap:0.75rem">
+            ${savedPhotoHtml}
+            <div style="min-width:0;flex:1">
+              <div class="meal-meta" style="justify-content:space-between">
+                <span>${m.prepMin + m.cookMin}m · ${escapeHtml(m.cuisine)}</span>
+                <span>${m.nutrition.protein}g protein · ${buy.length === 0 ? "All in pantry" : `${buy.length} to grab`}</span>
+              </div>
+              <h3 class="trio-title" style="margin:0.25rem 0 0">${escapeHtml(m.name)}</h3>
             </div>
-            <h3 class="trio-title" style="margin:0.25rem 0 0">${escapeHtml(m.name)}</h3>
           </div>
           <div class="btn-group">
             <button data-action="focus-meal-any" data-id="${escapeHtml(m.id)}" class="btn" style="flex:1;padding:0.42rem 0.65rem;font-size:0.82rem">Open</button>
