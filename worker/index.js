@@ -59,14 +59,25 @@ const RESPONSE_SCHEMA = {
   required: ["meals"]
 };
 
-function buildPrompt({ maxTime, tag, servings, pantryItems, pantryOnly, recentTitles, count }) {
+const METHOD_PROMPTS = {
+  "air-fry": "STRICT AIR-FRY ONLY: Cook exclusively in an air fryer (no stove/wok/oven). Include exact °C temperature (e.g., 190°C) and minutes, and include tag \"air-fry\".",
+  "rice-cooker": "STRICT RICE COOKER ONLY: Cook the entire dish inside a standard electric rice cooker (e.g., Singapore one-pot rice cooker chicken/salmon/mushroom rice, porridge, or rice-cooker steamed meal). Include tag \"rice-cooker\".",
+  wok: "STRICT WOK / PAN ONLY: Cook using a wok or skillet (stir-fry, pan-sear, fried rice, or wok-tossed noodles). Include tag \"wok\".",
+  steaming: "STRICT STEAMING ONLY: Cook by steaming (Cantonese/Singapore home-style steamed fish, chicken, tofu, minced pork, or steamed egg). Include tag \"steaming\".",
+  "deep-fry": "STRICT DEEP-FRYING: Cook by shallow- or deep-frying until golden and crisp (e.g., har cheong gai, Japanese karaage, crispy cereal prawns, crispy tofu, or crispy fish fillet; include oil temp ~175–180°C and draining step, still <=45m). Include tag \"deep-fry\".",
+  "no-cook": "STRICT NO-COOK: Zero heat/cooking required (chilled silken tofu, cold noodle/protein bowl, crisp salad, or ready-to-eat wrap). Set cookMin to 0 and include tag \"no-cook\"."
+};
+
+function buildPrompt({ maxTime, method, diet, servings, pantryItems, pantryOnly, recentTitles, count }) {
   const stocked = (pantryItems || []).filter((p) => p.stocked).map((p) => (p.qty ? `${p.name} (${p.qty})` : p.name));
-  const styleRule =
-    tag === "air-fry"
-      ? 'STRICT AIR-FRY ONLY MODE: Every dish MUST be cooked exclusively in an air fryer (no stove/wok/oven steps). Include exact temperature in °C (e.g., 190°C) and minutes.'
-      : tag && tag !== "all"
-        ? `Every dish MUST fit the style/diet: "${tag}".`
-        : "Focus on approachable Singapore weeknight home cooking (Chinese-home, Japanese, Korean, Thai, local fusion, or simple Western).";
+  const methodRule =
+    method && METHOD_PROMPTS[method]
+      ? METHOD_PROMPTS[method]
+      : "Focus on approachable Singapore weeknight home cooking (Chinese-home, Japanese, Korean, Thai, local fusion, or simple Western).";
+  const dietRule =
+    diet && diet !== "all"
+      ? `Every dish MUST also fit the diet/focus: "${diet}" (and include "${diet}" in tags).`
+      : "";
   const avoidRule = recentTitles?.length
     ? `Do NOT repeat or closely duplicate any of these recently suggested dishes: ${recentTitles.slice(-25).join("; ")}.`
     : "";
@@ -90,10 +101,11 @@ Hard constraints:
 - Balanced nutrition: prioritize lean/plant protein, everyday vegetables (broccoli, chye sim, kai lan, baby bok choy, French beans, spinach, mushrooms, capsicum, cucumber, tomatoes), fiber, and smart carbs.
 - Calibrate ALL ingredient quantities for 2 servings (the client scales dynamically for ${servings} servings).
 - Keep instructions crisp and practical: 3–5 clear steps max.
-- ${styleRule}
+- ${methodRule}
+${dietRule ? `- ${dietRule}` : ""}
 - ${pantryRule}
 - ${avoidRule}
-- Allowed tags: "air-fry", "high-protein", "vegetarian", "one-pan", "no-cook", "low-carb".`;
+- Allowed tags: "air-fry", "rice-cooker", "wok", "steaming", "deep-fry", "no-cook", "high-protein", "vegetarian", "one-pan", "low-carb".`;
 }
 
 async function generateWithGemini(apiKey, params) {
@@ -119,11 +131,17 @@ async function generateWithGemini(apiKey, params) {
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) return [];
   const parsed = JSON.parse(rawText);
-  return (parsed.meals || []).map((meal, idx) => ({
-    ...meal,
-    id: `ai-${Date.now().toString(36)}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-    isGenerated: true
-  }));
+  return (parsed.meals || []).map((meal, idx) => {
+    const tags = Array.isArray(meal.tags) ? [...meal.tags] : [];
+    if (params.method && params.method !== "all" && !tags.includes(params.method)) tags.push(params.method);
+    if (params.diet && params.diet !== "all" && !tags.includes(params.diet)) tags.push(params.diet);
+    return {
+      ...meal,
+      tags,
+      id: `ai-${Date.now().toString(36)}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      isGenerated: true
+    };
+  });
 }
 
 export default {
@@ -148,7 +166,9 @@ export default {
       }
 
       const maxTime = Math.min(45, Math.max(10, Number(body.maxTime) || 45));
-      const tag = String(body.tag || "all");
+      const legacyTag = String(body.tag || "all");
+      const method = String(body.method || (METHOD_PROMPTS[legacyTag] ? legacyTag : "all"));
+      const diet = String(body.diet || (!METHOD_PROMPTS[legacyTag] && legacyTag !== "all" ? legacyTag : "all"));
       const servings = Math.min(8, Math.max(1, Number(body.servings) || 2));
       const count = Math.min(3, Math.max(1, Number(body.count) || 1));
       const pantryItems = Array.isArray(body.pantryItems) ? body.pantryItems.slice(0, 80) : [];
@@ -168,14 +188,14 @@ export default {
         if (!apiKey) {
           return json({ error: "GEMINI_API_KEY is not configured. Use 'Real Web Recipes' or set GEMINI_API_KEY." }, 503);
         }
-        meals = await generateWithGemini(apiKey, { maxTime, tag, servings, pantryItems, pantryOnly, recentTitles, count });
+        meals = await generateWithGemini(apiKey, { maxTime, method, diet, servings, pantryItems, pantryOnly, recentTitles, count });
         sourceUsed = "ai";
       }
 
       if (meals.length < count && source !== "ai") {
         const remaining = count - meals.length;
         if (!pantryOnly) {
-          const scraped = await scrapeLiveWebRecipes({ maxTime, tag, count: remaining, recentTitles });
+          const scraped = await scrapeLiveWebRecipes({ maxTime, method, diet, count: remaining, recentTitles });
           meals.push(...scraped);
           if (scraped.length > 0) sourceUsed = "web-scrape";
         }
@@ -185,7 +205,8 @@ export default {
         const remaining = count - meals.length;
         const fromMealDb = await fetchTheMealDbRecipes({
           maxTime,
-          tag,
+          method,
+          diet,
           pantryItems,
           pantryOnly,
           count: remaining,
@@ -199,7 +220,8 @@ export default {
         const remaining = count - meals.length;
         const aiMeals = await generateWithGemini(apiKey, {
           maxTime,
-          tag,
+          method,
+          diet,
           servings,
           pantryItems,
           pantryOnly,
@@ -218,7 +240,8 @@ export default {
           const chefMeals = generatePantryChefMeals({
             pantryItems,
             maxTime,
-            tag,
+            method,
+            diet,
             count: remaining,
             recentTitles: [...recentTitles, ...meals.map((m) => m.name)]
           });

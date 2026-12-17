@@ -488,6 +488,39 @@ select {
   gap: 0.5rem;
 }
 
+.style-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.diet-pill-select {
+  padding: 0.22rem 1.55rem 0.22rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236c7a74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 11px 11px;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.diet-pill-select.is-filtered {
+  background-color: var(--primary-soft);
+  border-color: transparent;
+  color: var(--primary);
+}
+
+.diet-pill-select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
 .style-section-label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -1440,6 +1473,14 @@ select {
   .pantry-edit-form .select-input {
     font-size: 16px;
     min-height: 44px;
+  }
+
+  .diet-pill-select {
+    font-size: 16px;
+    padding: 0.18rem 1.65rem 0.18rem 0.7rem;
+    transform: scale(0.84);
+    transform-origin: right center;
+    margin-left: -0.6rem;
   }
 
   .site-header {

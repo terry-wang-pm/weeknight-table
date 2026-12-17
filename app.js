@@ -97,6 +97,25 @@ function pantryItemMatchesIngredient(pantryItem, ing) {
   return pTokens.length > 1 && pTokens.every((t) => t.length >= 3 && iTokens.includes(t));
 }
 
+const COOKING_METHODS = ["air-fry", "rice-cooker", "wok", "steaming", "deep-fry", "no-cook"];
+const METHOD_LABELS = {
+  "air-fry": "Air-Fry",
+  "rice-cooker": "Rice Cooker",
+  wok: "Wok / Pan",
+  steaming: "Steaming",
+  "deep-fry": "Deep-Fry",
+  "no-cook": "No-Cook"
+};
+const DIET_OPTIONS = ["high-protein", "vegetarian", "low-carb", "one-pan"];
+
+function sanitizeMethodAndDiet(rawMethod, rawDiet, legacyTag) {
+  let method = COOKING_METHODS.includes(rawMethod) ? rawMethod : "all";
+  let diet = DIET_OPTIONS.includes(rawDiet) ? rawDiet : "all";
+  if (method === "all" && COOKING_METHODS.includes(legacyTag)) method = legacyTag;
+  if (diet === "all" && DIET_OPTIONS.includes(legacyTag)) diet = legacyTag;
+  return { method, diet };
+}
+
 function loadState() {
   let dedicatedPantry = null;
   try {
@@ -117,11 +136,13 @@ function loadState() {
       const pantrySavedOnce = Boolean(
         (useDedicated ? dedicatedPantry.savedOnce : parsed.pantrySavedOnce) || savedPantry.length > 0
       );
+      const { method, diet } = sanitizeMethodAndDiet(parsed.method, parsed.diet, parsed.tag);
 
       return {
         tab: "discover",
         maxTime: parsed.maxTime || 45,
-        tag: parsed.tag && parsed.tag !== "mediterranean" ? parsed.tag : "all",
+        method,
+        diet,
         pantryOnly: Boolean(parsed.pantryOnly),
         servings: parsed.servings || 2,
         viewMode: parsed.viewMode || "spotlight",
@@ -146,7 +167,8 @@ function loadState() {
   return {
     tab: "discover",
     maxTime: 45,
-    tag: "all",
+    method: "all",
+    diet: "all",
     pantryOnly: false,
     servings: 2,
     viewMode: "spotlight",
@@ -225,7 +247,8 @@ function writePantryLocal() {
 function buildCompactCloudPayload() {
   return {
     t: state.maxTime,
-    g: state.tag,
+    m: state.method,
+    d: state.diet,
     po: state.pantryOnly ? 1 : 0,
     s: state.servings,
     v: state.viewMode,
@@ -239,7 +262,11 @@ function buildCompactCloudPayload() {
 function applyCloudStateOnly(payload) {
   if (!payload || typeof payload !== "object") return;
   if (typeof payload.t === "number") state.maxTime = payload.t;
-  if (typeof payload.g === "string") state.tag = payload.g === "mediterranean" ? "all" : payload.g;
+  if (typeof payload.m === "string" || typeof payload.d === "string" || typeof payload.g === "string") {
+    const { method, diet } = sanitizeMethodAndDiet(payload.m, payload.d, payload.g);
+    state.method = method;
+    state.diet = diet;
+  }
   if (payload.po !== undefined) state.pantryOnly = Boolean(payload.po);
   if (typeof payload.s === "number") state.servings = payload.s;
   if (payload.v === "spotlight" || payload.v === "trio") state.viewMode = payload.v;
@@ -271,7 +298,8 @@ function saveState() {
       STORAGE_KEY,
       JSON.stringify({
         maxTime: state.maxTime,
-        tag: state.tag,
+        method: state.method,
+        diet: state.diet,
         pantryOnly: state.pantryOnly,
         servings: state.servings,
         viewMode: state.viewMode,
@@ -382,7 +410,8 @@ function getBaseFilteredStarterMeals() {
   return STARTER_MEALS.filter((m) => {
     const total = m.prepMin + m.cookMin;
     if (total > state.maxTime) return false;
-    if (state.tag !== "all" && !m.tags.includes(state.tag)) return false;
+    if (state.method !== "all" && !m.tags.includes(state.method)) return false;
+    if (state.diet !== "all" && !m.tags.includes(state.diet)) return false;
     return true;
   });
 }
@@ -392,7 +421,8 @@ function getPantryOnlyStarterCount() {
   const chefMatches = generatePantryChefMeals({
     pantryItems: state.pantryItems,
     maxTime: state.maxTime,
-    tag: state.tag,
+    method: state.method,
+    diet: state.diet,
     count: 25
   });
   return starterCount + chefMatches.length;
@@ -405,7 +435,8 @@ function getFilteredLocalMeals() {
   const chefMatches = generatePantryChefMeals({
     pantryItems: state.pantryItems,
     maxTime: state.maxTime,
-    tag: state.tag,
+    method: state.method,
+    diet: state.diet,
     count: 15,
     recentTitles: recentAITitles.slice(-20)
   }).filter((m) => splitMealIngredients(m).buy.length === 0);
@@ -467,7 +498,8 @@ async function requestAIMeals(count = 1) {
       signal: controller.signal,
       body: JSON.stringify({
         maxTime: state.maxTime,
-        tag: state.tag,
+        method: state.method,
+        diet: state.diet,
         servings: state.servings,
         pantryItems: state.pantryItems,
         pantryOnly: state.pantryOnly,
@@ -918,11 +950,17 @@ function renderFilters() {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-  document.querySelectorAll("[data-tag]").forEach((btn) => {
-    const active = btn.dataset.tag === state.tag;
+  document.querySelectorAll("[data-method]").forEach((btn) => {
+    const active = btn.dataset.method === state.method;
     btn.classList.toggle("is-selected", active);
     btn.setAttribute("aria-pressed", String(active));
   });
+
+  const dietSelect = document.getElementById("diet-filter-select");
+  if (dietSelect) {
+    dietSelect.value = state.diet;
+    dietSelect.classList.toggle("is-filtered", state.diet !== "all");
+  }
 
   const pantryOnlyBtn = document.getElementById("btn-pantry-only");
   if (pantryOnlyBtn) {
@@ -941,16 +979,18 @@ function renderFilters() {
   document.getElementById("mode-trio").classList.toggle("is-active", state.viewMode === "trio");
 
   const counter = document.getElementById("deck-counter");
-  if (isLoadingAI) {
-    counter.textContent = "Generating fresh idea...";
-  } else if (aiAvailable === true) {
-    counter.textContent = state.pantryOnly ? "Unlimited Pantry-Only AI" : `Unlimited AI · #${deckIndex + 1}`;
-  } else if (deck.length === 0) {
-    counter.textContent = "0 matching meals";
-  } else if (state.viewMode === "spotlight") {
-    counter.textContent = `Idea ${deckIndex + 1} of ${deck.length}`;
-  } else {
-    counter.textContent = `Showing ${Math.min(3, deck.length)} of ${deck.length}`;
+  if (counter) {
+    if (isLoadingAI) {
+      counter.textContent = "Generating fresh idea...";
+    } else if (aiAvailable === true) {
+      counter.textContent = state.pantryOnly ? "Unlimited Pantry-Only AI" : `Unlimited AI · #${deckIndex + 1}`;
+    } else if (deck.length === 0) {
+      counter.textContent = "0 matching meals";
+    } else if (state.viewMode === "spotlight") {
+      counter.textContent = `Idea ${deckIndex + 1} of ${deck.length}`;
+    } else {
+      counter.textContent = `Showing ${Math.min(3, deck.length)} of ${deck.length}`;
+    }
   }
 
   const engineBadge = document.getElementById("engine-badge");
@@ -995,7 +1035,12 @@ function renderSpotlightMeal(meal) {
     ? `<a href="${escapeHtml(meal.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="highlight-chip" style="text-decoration:none">${escapeHtml(meal.sourceName || "Original Recipe")} ↗</a>`
     : "";
 
-  const isAirFry = Array.isArray(meal.tags) && meal.tags.includes("air-fry");
+  const mealMethodTag = Array.isArray(meal.tags)
+    ? COOKING_METHODS.find((m) => meal.tags.includes(m))
+    : null;
+  const methodChipHtml = mealMethodTag
+    ? `<span class="time-chip">${escapeHtml(METHOD_LABELS[mealMethodTag])}</span>`
+    : "";
   const photoHtml = meal.imageUrl
     ? `<div class="meal-source-photo-wrap" data-photo-wrap>
          <img src="${escapeHtml(meal.imageUrl)}" alt="${escapeHtml(meal.name)}" class="meal-source-photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('[data-photo-wrap]')?.remove()" />
@@ -1014,7 +1059,7 @@ function renderSpotlightMeal(meal) {
                 <span>${meal.prepMin}m prep · ${meal.cookMin === 0 ? "No cooking" : meal.cookMin + "m cook"}</span>
                 <span>·</span>
                 <span>${escapeHtml(meal.cuisine)}</span>
-                ${isAirFry ? `<span class="time-chip">Air-Fry Only</span>` : ""}
+                ${methodChipHtml}
                 ${meal.isPantryChef ? `<span class="highlight-chip">Pantry Chef</span>` : ""}
                 ${meal.isGenerated ? `<span class="highlight-chip">AI Generated</span>` : ""}
                 ${sourceLinkHtml}
@@ -1182,11 +1227,13 @@ function renderStage() {
   const stage = document.getElementById("meal-stage");
 
   if (isLoadingAI) {
-    const styleLabel = state.tag === "air-fry" ? "air-fryer " : "";
+    const methodLabel = state.method !== "all" && METHOD_LABELS[state.method]
+      ? `${METHOD_LABELS[state.method].toLowerCase()} `
+      : "";
     stage.innerHTML = `
       <div class="panel loading-card">
-        <h2 class="section-title">${state.pantryOnly ? "Finding a dinner strictly from your home pantry..." : `Finding a fresh ≤${state.maxTime}m ${styleLabel}recipe from the web...`}</h2>
-        <p class="section-sub">Scraping live recipe sites &amp; matching against your saved pantry.</p>
+        <h2 class="section-title">${state.pantryOnly ? `Finding a ${methodLabel}dinner strictly from your home pantry...` : `Finding a fresh ≤${state.maxTime}m ${methodLabel}recipe from the web...`}</h2>
+        <p class="section-sub">Matching your cooking method &amp; saved home pantry.</p>
       </div>
     `;
     return;
@@ -1609,15 +1656,22 @@ document.querySelectorAll("[data-time]").forEach((btn) => {
   });
 });
 
-document.querySelectorAll("[data-tag]").forEach((btn) => {
+document.querySelectorAll("[data-method]").forEach((btn) => {
   btn.addEventListener("click", () => {
     hapticSelection();
-    // Tapping an already-active style cleanly toggles back to "all"
-    state.tag = state.tag === btn.dataset.tag && btn.dataset.tag !== "all" ? "all" : btn.dataset.tag;
+    // Tapping an already-active cooking method cleanly toggles back to "all"
+    state.method = state.method === btn.dataset.method && btn.dataset.method !== "all" ? "all" : btn.dataset.method;
     btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     saveState();
     refreshForFilterChange();
   });
+});
+
+document.getElementById("diet-filter-select")?.addEventListener("change", (e) => {
+  hapticSelection();
+  state.diet = e.target.value || "all";
+  saveState();
+  refreshForFilterChange();
 });
 
 document.getElementById("btn-pantry-only").addEventListener("click", () => {
@@ -1763,7 +1817,8 @@ document.body.addEventListener("click", (e) => {
   if (e.target.closest("#btn-reset-filters")) {
     hapticSelection();
     state.maxTime = 45;
-    state.tag = "all";
+    state.method = "all";
+    state.diet = "all";
     state.pantryOnly = false;
     saveState();
     refreshForFilterChange();
